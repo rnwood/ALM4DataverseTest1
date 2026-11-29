@@ -73,6 +73,11 @@
     solutions = @(
         @{
             name = 'Solution1'
+            codeApps = @(
+                $null
+                'code-apps/portal'
+            )
+            codeAppPublishMethod = 'solution'
         }
     )
 
