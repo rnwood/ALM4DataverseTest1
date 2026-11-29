@@ -1,0 +1,5 @@
+{
+  "appDisplayName": "ALM4Dataverse Test Code App",
+  "buildPath": "dist",
+  "buildEntryPoint": "index.html"
+}
