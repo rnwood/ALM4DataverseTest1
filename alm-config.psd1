@@ -88,10 +88,10 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     organizationSettings = @{
-        maxrecordsforexporttoexcel = 20000
-        maxuploadfilesize = '$(ALM4_E2E_MAX_UPLOAD | strip)'
-        yammernetworkpermalink = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
-    }
+    'maxrecordsforexporttoexcel' = 20000
+    'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
+    'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
+}
 
     # Organization-table columns applied after the postDeploy hook.
     # Example: @{ IsCustomControlsInCanvasAppsEnabled = $false }
@@ -99,8 +99,8 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     postDeployOrganizationSettings = @{
-        allowclientmessagebarad = $false
-    }
+    'allowclientmessagebarad' = $false
+}
 
     # OrgDbOrgSettings entries applied before deployment.
     # Example: @{ IsLockdownOfUnmanagedCustomizationEnabled = $false }
@@ -108,16 +108,16 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     orgDbOrgSettings = @{
-        AllowSaveAsDraftAppointment = '$(ALM4_E2E_DRAFT_APPOINTMENT)'
-    }
+    'AllowSaveAsDraftAppointment' = '$(ALM4_E2E_DRAFT_APPOINTMENT)'
+}
 
     # OrgDbOrgSettings entries applied after the postDeploy hook.
     # Example: @{ IsLockdownOfUnmanagedCustomizationEnabled = $true }
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     postDeployOrgDbOrgSettings = @{
-        AllowRoleAssignmentOnDisabledUsers = $true
-    }
+    'AllowRoleAssignmentOnDisabledUsers' = $true
+}
 
     # Power Platform Environment Management API settings applied before deployment.
     # Example: @{ PowerApps_AllowCodeApps = $true }
@@ -132,8 +132,8 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions; EnvironmentId }.
     powerPlatformSettings = @{
-        PowerApps_AllowCodeApps = '$(ALM4_E2E_CODE_APPS)'
-    }
+    'PowerApps_AllowCodeApps' = '$(ALM4_E2E_CODE_APPS)'
+}
 
     # Power Platform Environment Management API settings applied after the postDeploy hook.
     # Example: @{ PowerApps_AllowCodeApps = $false }
