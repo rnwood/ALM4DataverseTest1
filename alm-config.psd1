@@ -292,8 +292,8 @@
     # Key = module name,
     # Value = version ('' = latest stable version, 'prerelease' = latest prerelease, or specific version).
     scriptDependencies = @{
-        # Example:
-        # 'PnP.PowerShell' = '1.12.0'
+        # E2E: use the CI build containing the organization-setting type conversion.
+        'Rnwood.Dataverse.Data.PowerShell' = '3.5.5-ci202611293791'
     }
 
     # Power Apps CLI version used by pipeline scripts.
