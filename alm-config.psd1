@@ -85,6 +85,7 @@
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     organizationSettings = @{
         maxrecordsforexporttoexcel = 20000
+        maxuploadfilesize = '$(ALM4_E2E_MAX_UPLOAD)'
         yammernetworkpermalink = '$(ALM4_E2E_YAMMER_LINK)'
     }
 
@@ -103,7 +104,6 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     orgDbOrgSettings = @{
-        MaxUploadFileSize = '$(ALM4_E2E_MAX_UPLOAD)'
         AllowSaveAsDraftAppointment = '$(ALM4_E2E_DRAFT_APPOINTMENT)'
     }
 
