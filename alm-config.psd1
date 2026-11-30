@@ -80,6 +80,7 @@
             serviceAccountUpnConfigKey = 'DataverseServiceAccountUpn'
             solutionCheck = @{
                 'enabled' = $false
+                'failThreshold' = 'High'
             }
         }
     )
@@ -92,8 +93,8 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     organizationSettings = @{
-    'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
     'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
+    'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
     'maxrecordsforexporttoexcel' = 20000
 }
 
@@ -353,6 +354,12 @@
     # }
 
     solutionCheck = @{
-        enabled = $false
+        enabled = $true
+        geo = 'Europe'
+        failThreshold = 'High'
+        ruleSet = 'Solution Checker'
+        excludedFiles = @()
+        ruleLevelOverride = @()
+        maxParallel = 4
     }
 }
