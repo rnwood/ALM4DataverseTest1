@@ -79,7 +79,6 @@
             codeAppPublishMethod = 'solution'
             serviceAccountUpnConfigKey = 'DataverseServiceAccountUpn'
             solutionCheck = @{
-                'enabled' = $false
                 'failThreshold' = 'High'
             }
         }
