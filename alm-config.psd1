@@ -41,7 +41,7 @@
             'TEST'
         )
         'buildValidation' = @{
-            'environmentName' = ''
+            'environmentName' = 'TEST'
             'baselineRelease' = ''
         }
     }
