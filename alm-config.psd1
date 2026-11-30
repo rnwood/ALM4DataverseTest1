@@ -79,6 +79,7 @@
             codeAppPublishMethod = 'solution'
             serviceAccountUpnConfigKey = 'DataverseServiceAccountUpn'
             solutionCheck = @{
+                'enabled' = $false
                 'failThreshold' = 'High'
             }
         }
@@ -92,9 +93,9 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     organizationSettings = @{
+    'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
     'maxrecordsforexporttoexcel' = 20000
     'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
-    'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
 }
 
     # Organization-table columns applied after the postDeploy hook.
@@ -219,7 +220,9 @@
     # Extra folders/files to include in build artifacts (copied verbatim).
     # Declarative 'data' folders are packaged automatically; list a folder here
     # only when it is not a data entry (for example, a custom hook's scripts).
-    assets = @()
+    assets = @(
+    'scripts'
+)
 
     # Hook scripts executed by the pipeline scripts.
     #
@@ -258,41 +261,21 @@
     #   - UseUnmanagedSolutions: boolean indicating if unmanaged solutions are being deployed
     #
     hooks = @{
-        # Called by `pipelines/scripts/export.ps1` before exporting solutions.
-        preExport  = @()
-
-        # Called before each solution's export begins.
-        preExportSolution = @()
-
-        # Started alongside each solution's package exports; EXPORT waits for it
-        # before unpacking that solution. Runs synchronously when export is sequential.
-        parallelExportSolution = @()
-
-        # Called after each solution is unpacked and compared. In parallel export mode,
-        # hooks for different solutions run concurrently with the remaining exports.
-        postExportSolution = @()
-
-        # Called by `pipelines/scripts/export.ps1` after exporting/unpacking/version bump logic.
-        # Declarative 'data' entries are exported before this hook runs.
-        postExport = @()
-
-        # Called by `pipelines/scripts/deploy.ps1` before staging/importing solutions.
-        preDeploy  = @()
-
-        # Called by `pipelines/scripts/deploy.ps1` after publish customizations.
-        # Declarative 'data' entries are deployed before this hook runs.
-        postDeploy = @()
-
-        # Called by `pipelines/scripts/build.ps1` before packing solutions.
-        preBuild   = @()
-
-        # Called by `pipelines/scripts/build.ps1` after packing solutions/copying assets.
-        postBuild  = @()
-
-        # Called by `pipelines/scripts/deploy.ps1` after solutions are staged but before upgrades.
-        # Use this for data migration scripts (e.g., moving data from one column to another before they disappear).
-        dataMigrations = @()
-    }
+    'postBuild' = @()
+    'postDeploy' = @(
+        'scripts/e2e-post-deploy.ps1'
+    )
+    'parallelExportSolution' = @()
+    'preDeploy' = @()
+    'postExportSolution' = @()
+    'preExportSolution' = @()
+    'dataMigrations' = @()
+    'preExport' = @()
+    'preBuild' = @(
+        '[alm]/custom-hooks/e2e-pre-build.ps1'
+    )
+    'postExport' = @()
+}
 
     # PowerShell modules required by the scripts in addition to the default modules.
     # or to override with specific versions.
