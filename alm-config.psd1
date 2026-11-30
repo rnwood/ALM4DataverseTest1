@@ -77,6 +77,10 @@
                 'code-apps/portal'
             )
             codeAppPublishMethod = 'solution'
+            serviceAccountUpnConfigKey = 'DataverseServiceAccountUpn'
+            solutionCheck = @{
+                'enabled' = $false
+            }
         }
     )
 
