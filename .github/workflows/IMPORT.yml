@@ -7,7 +7,7 @@ name: IMPORT
 # Manually triggered: builds the current source and deploys it as unmanaged
 # solutions into your development Dataverse environment.
 #
-# See docs/usage/importing-changes.md and docs/setup/github-setup.md
+# See docs/usage/importing-changes.md and docs/setup/automated-setup.md
 
 run-name: Import ${{ github.ref_name }} by @${{ github.actor }}
 

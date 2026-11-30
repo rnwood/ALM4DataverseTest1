@@ -7,7 +7,7 @@ name: EXPORT
 # Manually triggered: exports Dataverse solutions from your development environment
 # and commits the unpacked changes back to this branch.
 #
-# See docs/usage/exporting-changes.md and docs/setup/github-setup.md
+# See docs/usage/exporting-changes.md and docs/setup/automated-setup.md
 
 run-name: Export ${{ github.ref_name }} by @${{ github.actor }}
 
