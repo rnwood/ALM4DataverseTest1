@@ -92,9 +92,9 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     organizationSettings = @{
-    'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
-    'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
     'maxrecordsforexporttoexcel' = 20000
+    'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
+    'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
 }
 
     # Organization-table columns applied after the postDeploy hook.
