@@ -79,8 +79,8 @@
             codeAppPublishMethod = 'solution'
             serviceAccountUpnConfigKey = 'DataverseServiceAccountUpn'
             solutionCheck = @{
-                'failThreshold' = 'High'
                 'enabled' = $false
+                'failThreshold' = 'High'
             }
         }
     )
@@ -94,8 +94,8 @@
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     organizationSettings = @{
         'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
-        'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
         'maxrecordsforexporttoexcel' = 20000
+        'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
     }
 
     # Organization-table columns applied after the postDeploy hook.
@@ -282,10 +282,6 @@
 
     # Key = module name,
     # Value = version ('' = latest stable version, 'prerelease' = latest prerelease, or specific version).
-    scriptDependencies = @{
-        'Rnwood.Dataverse.Data.PowerShell' = '3.5.5'
-        'Az.Accounts' = '5.5.0'
-    }
 
     # Power Apps CLI version used by pipeline scripts.
     # Optional override. Defaults from ALM4Dataverse are used when omitted.
@@ -343,10 +339,5 @@
         excludedFiles = @()
         ruleLevelOverride = @()
         maxParallel = 4
-    }
-    nodeVersion = '26'
-    pacCliVersion = '2.16.1'
-    nugetDependencies = @{
-        'DotLiquid' = '2.3.260'
     }
 }
