@@ -93,8 +93,8 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     organizationSettings = @{
-    'maxrecordsforexporttoexcel' = 20000
     'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
+    'maxrecordsforexporttoexcel' = 20000
     'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
 }
 
@@ -283,9 +283,9 @@
     # Key = module name,
     # Value = version ('' = latest stable version, 'prerelease' = latest prerelease, or specific version).
     scriptDependencies = @{
-        # E2E: pin the released module containing the organization-setting type conversion.
-        'Rnwood.Dataverse.Data.PowerShell' = '3.5.5'
-    }
+    'Rnwood.Dataverse.Data.PowerShell' = '3.5.5'
+    'Az.Accounts' = '5.5.0'
+}
 
     # Power Apps CLI version used by pipeline scripts.
     # Optional override. Defaults from ALM4Dataverse are used when omitted.
@@ -344,4 +344,9 @@
         ruleLevelOverride = @()
         maxParallel = 4
     }
+    'pacCliVersion' = '2.16.1'
+    'nodeVersion' = '26'
+    'nugetDependencies' = @{
+    'DotLiquid' = '2.3.260'
+}
 }
