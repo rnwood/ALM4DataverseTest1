@@ -282,6 +282,10 @@
 
     # Key = module name,
     # Value = version ('' = latest stable version, 'prerelease' = latest prerelease, or specific version).
+    scriptDependencies = @{
+        # E2E: pin the released module containing the organization-setting type conversion.
+        'Rnwood.Dataverse.Data.PowerShell' = '3.5.5'
+    }
 
     # Power Apps CLI version used by pipeline scripts.
     # Optional override. Defaults from ALM4Dataverse are used when omitted.
