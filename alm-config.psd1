@@ -35,17 +35,17 @@
     # Branch-specific environment and BUILD validation configuration.
     # Environment names refer to credentials configured in the selected provider.
     branches = @{
-    'main' = @{
-        'developmentEnvironment' = 'Dev-main'
-        'deploymentEnvironments' = @(
-            'TEST'
-        )
-        'buildValidation' = @{
-            'environmentName' = 'TEST'
-            'baselineRelease' = ''
+        'main' = @{
+            'developmentEnvironment' = 'Dev-main'
+            'deploymentEnvironments' = @(
+                'TEST'
+            )
+            'buildValidation' = @{
+                'environmentName' = 'TEST'
+                'baselineRelease' = ''
+            }
         }
     }
-}
 
     # Solutions to process, in dependency order.
     # Each entry is a hashtable with keys
@@ -79,8 +79,8 @@
             codeAppPublishMethod = 'solution'
             serviceAccountUpnConfigKey = 'DataverseServiceAccountUpn'
             solutionCheck = @{
-                'enabled' = $false
                 'failThreshold' = 'High'
+                'enabled' = $false
             }
         }
     )
@@ -93,10 +93,10 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     organizationSettings = @{
-    'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
-    'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
-    'maxrecordsforexporttoexcel' = 20000
-}
+        'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
+        'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
+        'maxrecordsforexporttoexcel' = 20000
+    }
 
     # Organization-table columns applied after the postDeploy hook.
     # Example: @{ IsCustomControlsInCanvasAppsEnabled = $false }
@@ -104,8 +104,8 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     postDeployOrganizationSettings = @{
-    'allowclientmessagebarad' = $false
-}
+        'allowclientmessagebarad' = $false
+    }
 
     # OrgDbOrgSettings entries applied before deployment.
     # Example: @{ IsLockdownOfUnmanagedCustomizationEnabled = $false }
@@ -113,16 +113,16 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     orgDbOrgSettings = @{
-    'AllowSaveAsDraftAppointment' = '$(ALM4_E2E_DRAFT_APPOINTMENT)'
-}
+        'AllowSaveAsDraftAppointment' = '$(ALM4_E2E_DRAFT_APPOINTMENT)'
+    }
 
     # OrgDbOrgSettings entries applied after the postDeploy hook.
     # Example: @{ IsLockdownOfUnmanagedCustomizationEnabled = $true }
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     postDeployOrgDbOrgSettings = @{
-    'AllowRoleAssignmentOnDisabledUsers' = $true
-}
+        'AllowRoleAssignmentOnDisabledUsers' = $true
+    }
 
     # Power Platform Environment Management API settings applied before deployment.
     # Example: @{ PowerApps_AllowCodeApps = $true }
@@ -137,8 +137,8 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions; EnvironmentId }.
     powerPlatformSettings = @{
-    'PowerApps_AllowCodeApps' = '$(ALM4_E2E_CODE_APPS)'
-}
+        'PowerApps_AllowCodeApps' = '$(ALM4_E2E_CODE_APPS)'
+    }
 
     # Power Platform Environment Management API settings applied after the postDeploy hook.
     # Example: @{ PowerApps_AllowCodeApps = $false }
@@ -283,8 +283,8 @@
     # Key = module name,
     # Value = version ('' = latest stable version, 'prerelease' = latest prerelease, or specific version).
     scriptDependencies = @{
-        # E2E: pin the released module containing the organization-setting type conversion.
         'Rnwood.Dataverse.Data.PowerShell' = '3.5.5'
+        'Az.Accounts' = '5.5.0'
     }
 
     # Power Apps CLI version used by pipeline scripts.
@@ -343,5 +343,10 @@
         excludedFiles = @()
         ruleLevelOverride = @()
         maxParallel = 4
+    }
+    nodeVersion = '26'
+    pacCliVersion = '2.16.1'
+    nugetDependencies = @{
+        'DotLiquid' = '2.3.260'
     }
 }
