@@ -79,8 +79,8 @@
             codeAppPublishMethod = 'solution'
             serviceAccountUpnConfigKey = 'DataverseServiceAccountUpn'
             solutionCheck = @{
-                'enabled' = $false
                 'failThreshold' = 'High'
+                'enabled' = $false
             }
         }
     )
@@ -339,5 +339,13 @@
         excludedFiles = @()
         ruleLevelOverride = @()
         maxParallel = 4
+    }
+    pacCliVersion = '2.16.1'
+    scriptDependencies = @{
+        'Az.Accounts' = '5.5.0'
+    }
+    nodeVersion = '26'
+    nugetDependencies = @{
+        'DotLiquid' = '2.3.260'
     }
 }
