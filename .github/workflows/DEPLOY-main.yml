@@ -48,7 +48,7 @@ jobs:
       id-token: write
     steps:
       - name: Deploy to TEST
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/deploy@e2e-sharepoint-pnp
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/deploy@e2e-sharepoint-pnp-rebased
         with:
           environment-name: 'TEST'
           shared-template-version: '3'
