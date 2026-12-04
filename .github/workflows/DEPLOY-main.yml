@@ -48,7 +48,7 @@ jobs:
       id-token: write
     steps:
       - name: Deploy to TEST
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/deploy@c3c38c3d78832b6836379f23c4d00e9777791c58
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/deploy@main
         with:
           environment-name: 'TEST'
           shared-template-version: '2'
@@ -63,4 +63,3 @@ jobs:
             {
               "AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }}
             }
-
