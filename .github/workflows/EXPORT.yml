@@ -26,8 +26,7 @@ permissions:
 
 jobs:
   export:
-    runs-on: 'ubuntu-latest'
-    
+    runs-on: ubuntu-latest
     timeout-minutes: 360
     environment:
       name: ${{ format('Dev-{0}', github.ref_name) }}
@@ -43,7 +42,7 @@ jobs:
       actions: write
     steps:
       - name: Export
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/export@e2e-power-pages-pr-182
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/export@e2e-sharepoint-pnp
         with:
           commit-message: ${{ inputs.commit-message }}
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}
