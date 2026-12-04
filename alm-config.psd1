@@ -93,9 +93,9 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     organizationSettings = @{
+        'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
         'maxrecordsforexporttoexcel' = 20000
         'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
-        'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
     }
 
     # Organization-table columns applied after the postDeploy hook.
@@ -346,20 +346,24 @@
     }
 
     runner = @{
-        GitHub = @{
-            default = @{
-                runsOn = @('ubuntu-latest')
-                container = @{
-                    image = 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
+        'GitHub' = @{
+            'jobs' = @{
+                'build' = @{
+                    'container' = @{
+                        'image' = 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
+                    }
+                    'runsOn' = @(
+                        'ubuntu-latest'
+                    )
                 }
             }
-            jobs = @{
-                build = @{
-                    runsOn = @('ubuntu-latest')
-                    container = @{
-                        image = 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
-                    }
+            'default' = @{
+                'container' = @{
+                    'image' = 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
                 }
+                'runsOn' = @(
+                    'ubuntu-latest'
+                )
             }
         }
     }
