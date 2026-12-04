@@ -286,6 +286,8 @@
     scriptDependencies = @{
         # E2E: pin the released module containing the organization-setting type conversion.
         'Rnwood.Dataverse.Data.PowerShell' = '3.5.5'
+        # E2E SharePoint PnP template provisioning.
+        'PnP.PowerShell' = '3.5.0'
     }
 
     # Power Apps CLI version used by pipeline scripts.
@@ -357,5 +359,17 @@
             }
         }
     )
+    # SharePoint PnP template sets; site URLs are supplied by provider environment variables.
+    sharepointpnp = @{
+        siteUrlEnvironmentVariable = 'SHAREPOINT_SITE_URL'
+        sets = @(
+            @{
+                name = 'E2E'
+                path = 'sharepoint-pnp'
+                export = $true
+            }
+        )
+    }
+
     runner = @{}
 }
