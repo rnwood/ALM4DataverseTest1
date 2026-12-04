@@ -84,10 +84,6 @@
   adx_name: Authentication/Registration/DenyMinorsWithoutParentalConsent
   adx_sitesettingid: 65eb7c3b-bf53-4638-9935-7af5c63bbb12
   adx_value: false
-- adx_name: ALM4D/E2E182/Delete
-  adx_sitesettingid: 6937b059-0df0-f111-84e9-6045bd0cf456
-  adx_source: 0
-  adx_value: DEV marker
 - adx_description: 'Override query for site search, to apply additional weights and filters. @Query is the query text entered by a user. Lucene query syntax reference: http://lucene.apache.org/core/old_versioned_docs/versions/2_9_1/queryparsersyntax.html'
   adx_name: search/query
   adx_sitesettingid: 767e2a9a-1104-4008-87f5-f2451c9acbe1

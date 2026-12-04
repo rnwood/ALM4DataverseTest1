@@ -188,7 +188,7 @@ adx_sitesetting:
 - RecordId: 6937b059-0df0-f111-84e9-6045bd0cf456
   DisplayName: ALM4D/E2E182/Delete
   CheckSum: c64d88884ce0db0db19c31de5932f4f84989424c2f272a95fcc08a394a3fb2f3
-  IsDeleted: false
+  IsDeleted: true
 - RecordId: 767e2a9a-1104-4008-87f5-f2451c9acbe1
   DisplayName: search/query
   CheckSum: 014c0aaa31833cf42a6410880bebba667b5c5e39ad45af3818ffa8599e5fd14f
