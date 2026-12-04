@@ -21,7 +21,7 @@
     # repository uses the selected provider's format and ref identifies the shared source ref.
     provider = 'GitHub'
     repository = 'rnwood/ALM4DataverseTest1Shared'
-    ref = 'main'
+    ref = 'e2e-runner-pr-179'
 
     # GitHub setup options; ignored by Azure DevOps setup.
     GitHubUseEnvironments = $true
@@ -343,5 +343,24 @@
         excludedFiles = @()
         ruleLevelOverride = @()
         maxParallel = 4
+    }
+
+    runner = @{
+        GitHub = @{
+            default = @{
+                runsOn = @('ubuntu-latest')
+                container = @{
+                    image = 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
+                }
+            }
+            jobs = @{
+                build = @{
+                    runsOn = @('ubuntu-latest')
+                    container = @{
+                        image = 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
+                    }
+                }
+            }
+        }
     }
 }
