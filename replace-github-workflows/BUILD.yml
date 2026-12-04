@@ -23,7 +23,8 @@ on:
 
 jobs:
     build:
-        runs-on: ubuntu-latest
+        runs-on: 'ubuntu-latest'
+        
         timeout-minutes: 360
         environment:
             name: 'TEST'

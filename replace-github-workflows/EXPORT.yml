@@ -26,7 +26,8 @@ permissions:
 
 jobs:
   export:
-    runs-on: ubuntu-latest
+    runs-on: 'ubuntu-latest'
+    
     timeout-minutes: 360
     environment:
       name: ${{ format('Dev-{0}', github.ref_name) }}

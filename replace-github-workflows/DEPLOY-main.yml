@@ -36,7 +36,7 @@ jobs:
     # First stage in the chain.
     # Manual-gate-tag mode requires an explicit workflow_dispatch, even for stage 1.
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.target-environment == 'TEST' }}
-    runs-on: ubuntu-latest
+    runs-on: 'ubuntu-latest'
     timeout-minutes: 360
     environment: 'TEST'
     concurrency:
