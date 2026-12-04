@@ -85,22 +85,6 @@
         }
     )
 
-    # Temporary end-to-end infrastructure module test.
-    modules = @(
-        @{
-            type = 'bicep'
-            path = 'infrastructure/main.bicep'
-            scope = @{
-                type = 'resourceGroup'
-                subscriptionId = 'ALM4_E2E_SUBSCRIPTION_ID'
-                resourceGroup = 'ALM4_E2E_RESOURCE_GROUP'
-            }
-            parameters = @{
-                storageAccountName = @{ env = 'ALM4_E2E_STORAGE_ACCOUNT_NAME'; optional = $true }
-                storageSku = @{ env = 'ALM4_E2E_STORAGE_SKU'; optional = $true }
-            }
-        }
-    )
     # Organization-table columns applied before deployment.
     # Example: @{ IsCustomControlsInCanvasAppsEnabled = $true }
     # Column names: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/organization
@@ -361,4 +345,3 @@
         maxParallel = 4
     }
 }
-
