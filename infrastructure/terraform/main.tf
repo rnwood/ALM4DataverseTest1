@@ -13,7 +13,10 @@ provider "azurerm" {
 }
 variable "alm_subscription_id" { type = string }
 variable "alm_resource_group" { type = string }
-variable "storage_account_name" {`n  type = string`n  default = null`n}
+variable "storage_account_name" {
+  type = string
+  default = null
+}
 data "azurerm_resource_group" "target" { name = var.alm_resource_group }
 locals { storage_account_name = coalesce(var.storage_account_name, "alm4tf${substr(md5(var.alm_resource_group), 0, 8)}") }
 resource "azurerm_storage_account" "module_default" {
@@ -23,4 +26,5 @@ resource "azurerm_storage_account" "module_default" {
   account_tier = "Standard"
   account_replication_type = "LRS"
 }
+
 
