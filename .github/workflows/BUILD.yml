@@ -34,7 +34,7 @@ jobs:
             id-token: write
         steps:
             - name: Build Dataverse solutions
-              uses: rnwood/ALM4DataverseTest1Shared/.github/actions/build@main
+              uses: ALM4Dataverse/ALM4Dataverse/.github/actions/build@c3c38c3d78832b6836379f23c4d00e9777791c58
               with:
                 build-name: ${{ format('{0}-{1}-{2}-{3}', github.event.repository.name, (github.event_name == 'repository_dispatch' && github.event.client_payload.branch) || github.ref_name, (github.event_name == 'repository_dispatch' && github.event.client_payload.exported_at) || github.event.head_commit.timestamp || github.event.repository.updated_at || github.run_id, github.run_number) }}
                 source-branch: ${{ (github.event_name == 'repository_dispatch' && github.event.client_payload.branch) || github.ref_name }}
