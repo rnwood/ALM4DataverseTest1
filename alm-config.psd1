@@ -20,7 +20,7 @@
     # Repository setup metadata. Setup writes provider as 'GitHub' or 'azDO';
     # repository uses the selected provider's format and ref identifies the shared source ref.
     provider = 'GitHub'
-    repository = 'rnwood/ALM4DataverseTest1Shared'
+    repository = 'ALM4Dataverse/ALM4Dataverse'
     ref = 'c3c38c3d78832b6836379f23c4d00e9777791c58'
 
     # GitHub setup options; ignored by Azure DevOps setup.
@@ -361,5 +361,6 @@
         maxParallel = 4
     }
 }
+
 
 
