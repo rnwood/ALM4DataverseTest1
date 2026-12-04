@@ -1,0 +1,43 @@
+# Setup generates this file from alm-config.psd1: direct edits are not supported.
+# Change alm-config.psd1, commit it, and apply it again (the APPLY-CONFIG workflow
+# or setup-github.ps1 -ApplyConfig) to regenerate this workflow.
+
+name: IMPORT
+
+# Manually triggered: builds the current source and deploys it as unmanaged
+# solutions into your development Dataverse environment.
+#
+# See docs/usage/importing-changes.md and docs/setup/automated-setup.md
+
+run-name: Import ${{ github.ref_name }} by @${{ github.actor }}
+
+on:
+  workflow_dispatch:
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    environment:
+      # Read environment-scoped credentials without recording a release deployment.
+      name: ${{ format('Dev-{0}', github.ref_name) }}
+      deployment: false
+    concurrency:
+      # Share EXPORT's destination lock; do not cancel a development data operation.
+      group: ${{ format('alm4dataverse-environment-{0}', format('Dev-{0}', github.ref_name)) }}
+      cancel-in-progress: false
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Import
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/import@c3c38c3d78832b6836379f23c4d00e9777791c58
+        with:
+          environment-name: ${{ format('Dev-{0}', github.ref_name) }}
+          shared-template-version: '2'
+          vars-json: ${{ toJSON(vars) }}
+          # Add any custom secrets explicitly to this JSON object.
+          secrets-json: >-
+            {
+              "AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }}
+            }
