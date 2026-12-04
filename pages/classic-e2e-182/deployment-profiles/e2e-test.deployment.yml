@@ -1,1 +1,4 @@
-{}
+adx_sitesetting:
+  - adx_sitesettingid: 6537b059-0df0-f111-84e9-6045bd0cf456
+    adx_name: ALM4D/E2E182/Profile
+    adx_value: TEST profile marker
