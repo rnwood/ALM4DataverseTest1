@@ -36,7 +36,9 @@ jobs:
     # First stage in the chain.
     # Manual-gate-tag mode requires an explicit workflow_dispatch, even for stage 1.
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.target-environment == 'TEST' }}
-    runs-on: ubuntu-latest
+    runs-on: 'ubuntu-latest'
+    container:
+                image: 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
     timeout-minutes: 360
     environment: 'TEST'
     concurrency:
@@ -48,10 +50,10 @@ jobs:
       id-token: write
     steps:
       - name: Deploy to TEST
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/deploy@main
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/deploy@e2e-runner-pr-179
         with:
           environment-name: 'TEST'
-          shared-template-version: '2'
+          shared-template-version: '3'
           previous-environment-name: ''
           promotion-mode: manual-gate-tag
           trigger-branch: 'main'

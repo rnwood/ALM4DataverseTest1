@@ -16,7 +16,9 @@ on:
 
 jobs:
   import:
-    runs-on: ubuntu-latest
+    runs-on: 'ubuntu-latest'
+    container:
+            image: 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
     timeout-minutes: 360
     environment:
       # Read environment-scoped credentials without recording a release deployment.
@@ -31,10 +33,10 @@ jobs:
       contents: read
     steps:
       - name: Import
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/import@main
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/import@e2e-runner-pr-179
         with:
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}
-          shared-template-version: '2'
+          shared-template-version: '3'
           vars-json: ${{ toJSON(vars) }}
           # Add any custom secrets explicitly to this JSON object.
           secrets-json: >-

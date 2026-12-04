@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Apply configuration and commit changes
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/apply-config@main
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/apply-config@e2e-runner-pr-179
         with:
           # Optional. The built-in token opens a pull request with the regenerated
           # callers. GitHub blocks that token from changing .github/workflows, so those
@@ -35,4 +35,4 @@ jobs:
           github-token: ${{ github.token }}
           preview: ${{ inputs.preview }}
           shared-repository: rnwood/ALM4DataverseTest1Shared
-          shared-ref: main
+          shared-ref: e2e-runner-pr-179
