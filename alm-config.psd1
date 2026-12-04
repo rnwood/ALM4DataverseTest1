@@ -96,9 +96,9 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     organizationSettings = @{
+        'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
         'maxrecordsforexporttoexcel' = 20000
         'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
-        'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
     }
 
     # Organization-table columns applied after the postDeploy hook.
@@ -361,12 +361,11 @@
     )
     # SharePoint PnP template sets; site URLs are supplied by provider environment variables.
     sharepointpnp = @{
-        siteUrlEnvironmentVariable = 'SHAREPOINT_SITE_URL'
-        sets = @(
+        'siteUrlEnvironmentVariable' = 'SHAREPOINT_SITE_URL'
+        'sets' = @(
             @{
-                name = 'E2E'
-                path = 'sharepoint-pnp'
-                export = $true
+                'name' = 'E2E'
+                'path' = 'sharepoint-pnp'
             }
         )
     }
