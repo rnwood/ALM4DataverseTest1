@@ -21,7 +21,7 @@
     # repository uses the selected provider's format and ref identifies the shared source ref.
     provider = 'GitHub'
     repository = 'rnwood/ALM4DataverseTest1Shared'
-    ref = 'c3c38c3d78832b6836379f23c4d00e9777791c58'
+    ref = 'main'
 
     # GitHub setup options; ignored by Azure DevOps setup.
     GitHubUseEnvironments = $true
@@ -85,21 +85,6 @@
         }
     )
 
-    # Temporary end-to-end Terraform infrastructure module test.
-    modules = @(
-        @{
-            type = 'terraform'
-            path = 'infrastructure/terraform'
-            scope = @{
-                type = 'resourceGroup'
-                subscriptionId = 'ALM4_TF_SUBSCRIPTION_ID'
-                resourceGroup = 'ALM4_TF_RESOURCE_GROUP'
-            }
-            parameters = @{
-                storage_account_name = @{ env = 'ALM4_TF_STORAGE_ACCOUNT_NAME'; optional = $true }
-            }
-        }
-    )
     # Organization-table columns applied before deployment.
     # Example: @{ IsCustomControlsInCanvasAppsEnabled = $true }
     # Column names: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/organization
@@ -360,4 +345,3 @@
         maxParallel = 4
     }
 }
-
