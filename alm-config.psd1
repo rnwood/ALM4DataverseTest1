@@ -21,7 +21,7 @@
     # repository uses the selected provider's format and ref identifies the shared source ref.
     provider = 'GitHub'
     repository = 'rnwood/ALM4DataverseTest1Shared'
-    ref = 'e2e-runner-pr-179'
+    ref = 'e2e-power-pages-pr-182'
 
     # GitHub setup options; ignored by Azure DevOps setup.
     GitHubUseEnvironments = $true
@@ -271,9 +271,7 @@
     'preExportSolution' = @()
     'dataMigrations' = @()
     'preExport' = @()
-    'preBuild' = @(
-        '[alm]/custom-hooks/e2e-pre-build.ps1'
-    )
+    'preBuild' = @()
     'postExport' = @()
 }
 
@@ -345,26 +343,4 @@
         maxParallel = 4
     }
 
-    runner = @{
-        'GitHub' = @{
-            'jobs' = @{
-                'build' = @{
-                    'container' = @{
-                        'image' = 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
-                    }
-                    'runsOn' = @(
-                        'ubuntu-latest'
-                    )
-                }
-            }
-            'default' = @{
-                'container' = @{
-                    'image' = 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
-                }
-                'runsOn' = @(
-                    'ubuntu-latest'
-                )
-            }
-        }
-    }
 }
