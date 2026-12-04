@@ -21,7 +21,7 @@
     # repository uses the selected provider's format and ref identifies the shared source ref.
     provider = 'GitHub'
     repository = 'rnwood/ALM4DataverseTest1Shared'
-    ref = 'e2e-power-pages-pr-182'
+    ref = 'e2e-sharepoint-pnp'
 
     # GitHub setup options; ignored by Azure DevOps setup.
     GitHubUseEnvironments = $true
