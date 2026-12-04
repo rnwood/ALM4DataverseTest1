@@ -277,14 +277,18 @@
     #
     hooks = @{
     'postBuild' = @()
-    'postDeploy' = @()
+    'postDeploy' = @(
+        'scripts/e2e-post-deploy.ps1'
+    )
     'parallelExportSolution' = @()
     'preDeploy' = @()
     'postExportSolution' = @()
     'preExportSolution' = @()
     'dataMigrations' = @()
     'preExport' = @()
-    'preBuild' = @()
+    'preBuild' = @(
+        '[alm]/custom-hooks/e2e-pre-build.ps1'
+    )
     'postExport' = @()
 }
 
@@ -356,5 +360,4 @@
         maxParallel = 4
     }
 }
-
 
