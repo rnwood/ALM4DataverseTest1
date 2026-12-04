@@ -79,9 +79,12 @@
             codeAppPublishMethod = 'solution'
             serviceAccountUpnConfigKey = 'DataverseServiceAccountUpn'
             solutionCheck = @{
-                'failThreshold' = 'High'
                 'enabled' = $false
+                'failThreshold' = 'High'
             }
+            codeSites = @(
+                'code-sites/pages-e2e-182'
+            )
         }
     )
 
@@ -93,9 +96,9 @@
     # Values may be static or trusted scriptblocks emitting exactly one value.
     # Scriptblocks receive $Context = @{ HookType; BaseDirectory; Config; ArtifactsPath; UseUnmanagedSolutions }.
     organizationSettings = @{
-        'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
         'maxrecordsforexporttoexcel' = 20000
         'maxuploadfilesize' = '$(ALM4_E2E_MAX_UPLOAD | strip)'
+        'yammernetworkpermalink' = '$(ALM4_E2E_YAMMER_LINK | url_encode)'
     }
 
     # Organization-table columns applied after the postDeploy hook.
@@ -343,4 +346,16 @@
         maxParallel = 4
     }
 
+    classicPowerPagesSites = @(
+        @{
+            'name' = 'Classic E2E 182'
+            'path' = 'pages/classic-e2e-182'
+            'websiteId' = '7d515ce4-3717-4872-abda-3584cf5167e1'
+            'modelVersion' = 2
+            'deploymentProfiles' = @{
+                'TEST' = 'e2e-test'
+            }
+        }
+    )
+    runner = @{}
 }

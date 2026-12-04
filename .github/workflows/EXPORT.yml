@@ -27,8 +27,7 @@ permissions:
 jobs:
   export:
     runs-on: 'ubuntu-latest'
-    container:
-            image: 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
+    
     timeout-minutes: 360
     environment:
       name: ${{ format('Dev-{0}', github.ref_name) }}
@@ -44,7 +43,7 @@ jobs:
       actions: write
     steps:
       - name: Export
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/export@e2e-runner-pr-179
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/export@e2e-power-pages-pr-182
         with:
           commit-message: ${{ inputs.commit-message }}
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}

@@ -17,8 +17,7 @@ on:
 jobs:
   import:
     runs-on: 'ubuntu-latest'
-    container:
-            image: 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
+    
     timeout-minutes: 360
     environment:
       # Read environment-scoped credentials without recording a release deployment.
@@ -33,7 +32,7 @@ jobs:
       contents: read
     steps:
       - name: Import
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/import@e2e-runner-pr-179
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/import@e2e-power-pages-pr-182
         with:
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}
           shared-template-version: '3'

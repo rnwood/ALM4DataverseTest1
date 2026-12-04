@@ -24,8 +24,7 @@ on:
 jobs:
     build:
         runs-on: 'ubuntu-latest'
-        container:
-            image: 'mcr.microsoft.com/powershell:7.4-ubuntu-22.04'
+        
         timeout-minutes: 360
         environment:
             name: 'TEST'
@@ -36,7 +35,7 @@ jobs:
             id-token: write
         steps:
             - name: Build Dataverse solutions
-              uses: rnwood/ALM4DataverseTest1Shared/.github/actions/build@e2e-runner-pr-179
+              uses: rnwood/ALM4DataverseTest1Shared/.github/actions/build@e2e-power-pages-pr-182
               with:
                 build-name: ${{ format('{0}-{1}-{2}-{3}', github.event.repository.name, (github.event_name == 'repository_dispatch' && github.event.client_payload.branch) || github.ref_name, (github.event_name == 'repository_dispatch' && github.event.client_payload.exported_at) || github.event.head_commit.timestamp || github.event.repository.updated_at || github.run_id, github.run_number) }}
                 source-branch: ${{ (github.event_name == 'repository_dispatch' && github.event.client_payload.branch) || github.ref_name }}
