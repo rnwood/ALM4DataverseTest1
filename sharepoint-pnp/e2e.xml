@@ -1,0 +1,6 @@
+<pnp:Provisioning xmlns:pnp="http://schemas.dev.office.com/PnP/20220909/ProvisioningSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://schemas.dev.office.com/PnP/20220909/ProvisioningSchema https://aka.ms/sppnp">
+  <pnp:Preferences Generator="ALM4Dataverse E2E" />
+  <pnp:Templates ID="E2E">
+    <pnp:ProvisioningTemplate ID="E2E" Version="1" />
+  </pnp:Templates>
+</pnp:Provisioning>
