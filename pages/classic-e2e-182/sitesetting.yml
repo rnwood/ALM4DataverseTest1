@@ -1,0 +1,177 @@
+- adx_description: Set whether the header web template is output cached.
+  adx_name: Header/OutputCache/Enabled
+  adx_sitesettingid: 0272395e-fc86-4498-a551-c4ab9b769760
+  adx_value: True
+- adx_name: Authentication/Registration/Enabled
+  adx_sitesettingid: 03294d9b-f805-4bd8-aecc-4d3eb423d020
+  adx_value: true
+- adx_description: >-
+    A collection of search logical name filter options. Defining a value here will add dropdown filter options to site-wide search.
+
+
+    This value should be in the form of name/value pairs, with name and value separated by a colon, and pairs separated by a semicolon. For example: "Forums:adx_communityforum,adx_communityforumthread,adx_communityforumpost;Blogs:adx_blog,adx_blogpost,adx_blogpostcomment".
+  adx_name: search/filters
+  adx_sitesettingid: 032aa83a-9ae6-46b8-b7be-5b0055d67d44
+- adx_description: A true or false value. If set to true, the Last Successful Login field on the portal user’s contact will be updated with the date and time when they successfully signed in.
+  adx_name: Authentication/LoginTrackingEnabled
+  adx_sitesettingid: 0524d37e-64dd-4f54-9c02-5eeecaab4d8f
+  adx_value: False
+- adx_description: Site setting that controls the depth of the webpage hierarchy that’s cloned in a newly-added supported language. Web link sets and content snippets are cloned in the newly-added language when webpages are cloned.
+  adx_name: MultiLanguage/MaximumDepthToClone
+  adx_sitesettingid: 06fe8fe2-fead-47ab-8150-f1f274f464e2
+  adx_value: 3
+- adx_name: Profile/ShowMarketingOptionsPanel
+  adx_sitesettingid: 0d5b85b4-8a81-465a-aa31-67608e0913cd
+  adx_value: True
+- adx_description: 'The default number of unauthenticated login attempts from an IP address before the IP address is blocked for Authentication/LoginThrottling/IpAddressTimeoutTimeSpan if the attempts occur within Authentication/LoginThrottling/MaxAttemptsTimeLimitTimeSpan amount of time. Default: 5'
+  adx_name: Authentication/LoginThrottling/MaxInvaildAttemptsFromIPAddress
+  adx_sitesettingid: 112e91e5-d202-4142-8fc8-72d9573003c8
+  adx_value: 5
+- adx_description: 'The amount of time the Authentication/LoginThrottling/MaxInvaildAttemptsFromIPAddress are to be within before the IP address has to wait Authentication/LoginThrottling/IpAddressTimeoutTimeSpan. Default: 00:05:00 (5 mins)'
+  adx_name: Authentication/LoginThrottling/MaxAttemptsTimeLimitTimeSpan
+  adx_sitesettingid: 1be69cbf-df84-4846-a9fa-91adc469cf0a
+  adx_value: 00:05:00
+- adx_name: Profile/Enabled
+  adx_sitesettingid: 1c4940a6-59b1-4239-8a66-a392f4fb8fa1
+  adx_value: true
+- adx_name: ThemeFeature
+  adx_sitesettingid: 22a1ffe1-8653-4f84-b2d1-e6f83684e6e1
+  adx_value: '{"status":"enable","selectedThemeId":"f21551a1-7244-432f-ad88-220609e070d3","version":"V2"}'
+- adx_name: Authentication/Registration/EmailConfirmationEnabled
+  adx_sitesettingid: 261b44eb-bd36-401e-9b6b-58dadef8b466
+  adx_value: true
+- adx_description: Specifies the default value for the SameSite attribute on HTTP cookies set by the portal.
+  adx_name: HTTP/SameSite/Default
+  adx_sitesettingid: 2f6bf2dd-6152-4ffb-9b91-2c40f363296c
+  adx_value: Lax
+- adx_description: Site setting that determines if the language code is included in the portal URL.
+  adx_name: MultiLanguage/DisplayLanguageCodeInURL
+  adx_sitesettingid: 34384444-2315-41f5-a7c3-153420134d38
+  adx_value: False
+- adx_name: Authentication/Registration/InvitationEnabled
+  adx_sitesettingid: 3699893f-f35a-4740-b2a9-e8eaac10cf50
+  adx_value: true
+- adx_name: Authentication/OpenAuth/Facebook/AppSecret
+  adx_sitesettingid: 3a3f46de-abe4-4cb3-be4d-656bf51130fb
+- adx_description: Enables or disables Azure AD as an external identity provider. By default, it is set to true.
+  adx_name: Authentication/Registration/AzureADLoginEnabled
+  adx_sitesettingid: 3b2762bf-6f73-4779-bbd1-ed94c631f11e
+  adx_value: true
+- adx_description: Setting controls whether attachments will be displayed on Knowledge articles
+  adx_name: KnowledgeManagement/DisplayNotes
+  adx_sitesettingid: 49b797bc-9ce6-440c-93bf-452350ee197b
+  adx_value: false
+- adx_description: Determines if faceted search is used for this portal.
+  adx_name: Search/FacetedView
+  adx_sitesettingid: 4a80a109-b219-4ff6-bef3-7da988b6abc6
+  adx_value: True
+- adx_description: A date/time value in GMT format to represent the effective date of the current published terms and conditions. If the terms agreement is enabled, portal users that have not accepted the terms after this date will be asked to accept them the next time they sign in. If the date is not provided, and the terms agreement is enabled, the terms will be presented every time portal users sign in.
+  adx_name: Authentication/Registration/TermsPublicationDate
+  adx_sitesettingid: 4f7677f7-4498-4b24-aec4-07afe6f9ed24
+- adx_name: Authentication/Registration/LoginButtonAuthenticationType
+  adx_sitesettingid: 6075e406-c149-4de5-a83d-46f4b6fa6a62
+- adx_description: A true or false value. If set to true, the portal will display the terms and conditions of the site. Users must agree to the terms and conditions before they are considered authenticated and can use the site.
+  adx_name: Authentication/Registration/TermsAgreementEnabled
+  adx_sitesettingid: 64a52e8f-d948-4bb8-be57-c4b742a6d24b
+  adx_value: false
+- adx_name: ALM4D/E2E182/Profile
+  adx_sitesettingid: 6537b059-0df0-f111-84e9-6045bd0cf456
+  adx_source: 0
+  adx_value: DEV marker
+- adx_name: Authentication/OpenAuth/Twitter/ConsumerSecret
+  adx_sitesettingid: 657f9253-c692-407f-9077-d12520a726d8
+- adx_description: Denies use of the portal to minors without parental consent. By default, it is set to false.
+  adx_name: Authentication/Registration/DenyMinorsWithoutParentalConsent
+  adx_sitesettingid: 65eb7c3b-bf53-4638-9935-7af5c63bbb12
+  adx_value: false
+- adx_name: ALM4D/E2E182/Delete
+  adx_sitesettingid: 6937b059-0df0-f111-84e9-6045bd0cf456
+  adx_source: 0
+  adx_value: DEV marker
+- adx_description: 'Override query for site search, to apply additional weights and filters. @Query is the query text entered by a user. Lucene query syntax reference: http://lucene.apache.org/core/old_versioned_docs/versions/2_9_1/queryparsersyntax.html'
+  adx_name: search/query
+  adx_sitesettingid: 767e2a9a-1104-4008-87f5-f2451c9acbe1
+  adx_value: +(@Query) _title:(@Query) _logicalname:knowledgearticle~0.9^0.3 _logicalname:annotation~0.9^0.25 _logicalname:adx_webpage~0.9^0.2 -_logicalname:adx_webfile~0.9 adx_partialurl:(@Query) _logicalname:adx_blogpost~0.9^0.1 -_logicalname:adx_communityforumthread~0.9
+- adx_name: Authentication/OpenAuth/LinkedIn/ConsumerKey
+  adx_sitesettingid: 7c9f271b-9429-4fdd-ad99-947fc50bff9f
+- adx_name: Authentication/Registration/ExternalLoginEnabled
+  adx_sitesettingid: 7d6b4219-47ef-40c5-b2b3-da4caa63a446
+  adx_value: true
+- adx_description: Set whether the footer web template is output cached.
+  adx_name: Footer/OutputCache/Enabled
+  adx_sitesettingid: 7fc58277-9b43-44b3-a77e-e63b7d26ceed
+  adx_value: True
+- adx_name: Authentication/OpenAuth/Microsoft/ClientId
+  adx_sitesettingid: 81fff200-eabb-4e10-9c33-1d316486b10b
+- adx_description: A true or false value. If set to true, the local account will be marked as deprecated. The portal user will be required to migrate to a non-deprecated account.
+  adx_name: Authentication/Registration/LocalLoginDeprecated
+  adx_sitesettingid: 9074062c-2912-4205-9204-4a8337aae950
+  adx_value: False
+- adx_name: Header/ShowAllProfileNavigationLinks
+  adx_sitesettingid: 9bcd09a3-7ed1-49bf-9cab-eaca237efa89
+  adx_value: false
+- adx_description: Sets whether or not the portal can redirect the user to the profile page after successful sign-in. By default, it is set to true.
+  adx_name: Authentication/Registration/ProfileRedirectEnabled
+  adx_sitesettingid: 9d3d8709-c787-417b-9951-23073e64291f
+  adx_value: true
+- adx_description: 'The Prefix entered here will be used to filter Notes Text, allowing you to control notes exposed on the Portal ex: *WEB*'
+  adx_name: KnowledgeManagement/NotesFilter
+  adx_sitesettingid: a7bb61f7-2514-4514-a124-75513b8de0de
+  adx_value: '*WEB*'
+- adx_name: Authentication/OpenIdConnect/AzureAD/Caption
+  adx_sitesettingid: b2b84940-0df0-f111-84e9-002248c7a356
+  adx_value: Microsoft Entra ID
+- adx_name: Search/Enabled
+  adx_sitesettingid: b476aa44-7908-4369-bde0-575475e12f16
+  adx_value: true
+- adx_name: Authentication/OpenIdConnect/AzureAD/RebrandDisclaimerEnabled
+  adx_sitesettingid: b6b84940-0df0-f111-84e9-002248c7a356
+  adx_value: false
+- adx_name: Search/IndexNotesAttachments
+  adx_sitesettingid: be8eb9df-7ac4-4374-ba3a-809cc1a5654d
+  adx_value: false
+- adx_description: 'The amount of time the IP address will have to wait if Authentication/LoginThrottling/MaxInvaildAttemptsFromIPAddress occur within Authentication/LoginThrottling/MaxAttemptsTimeLimitTimeSpan amount of time. Default: 00:15:00 (15 mins)'
+  adx_name: Authentication/LoginThrottling/IpAddressTimeoutTimeSpan
+  adx_sitesettingid: d250533a-007f-410c-9f9f-e24dcc302a38
+  adx_value: 00:15:00
+- adx_name: OnlineDomains
+  adx_sitesettingid: d53d2cef-cf04-47a2-a7a3-739622eb7307
+  adx_value: sharepoint.com;microsoftonline.com
+- adx_name: Profile/ForceSignUp
+  adx_sitesettingid: dadea66f-0599-4fd8-aacc-26e5f0536377
+  adx_value: False
+- adx_name: Authentication/OpenAuth/LinkedIn/ConsumerSecret
+  adx_sitesettingid: dd62a048-40a8-4946-b4af-59d4922bcf7a
+- adx_name: Authentication/Registration/OpenRegistrationEnabled
+  adx_sitesettingid: dd81f8a8-565a-4af7-ae3b-bed91e5d691c
+  adx_value: true
+- adx_name: Authentication/OpenAuth/Twitter/ConsumerKey
+  adx_sitesettingid: ddfe81cd-c950-47e0-a8f8-550ddcd1afc7
+- adx_name: HTTP/X-Frame-Options
+  adx_sitesettingid: dfb5b043-39c1-4865-9471-94d2bc5422a8
+  adx_value: SAMEORIGIN
+- adx_description: Used to group a set of entities under an entry in the record type facet view.
+  adx_name: Search/RecordTypeFacetsEntities
+  adx_sitesettingid: e02870f7-e7ad-470b-8996-60f3047f1f24
+  adx_value: Downloads:annotation,adx_webfile
+- adx_name: Site/BootstrapV5Enabled
+  adx_sitesettingid: e67f0997-2507-4145-ac7f-41eba54fd277
+  adx_value: true
+- adx_name: Authentication/OpenAuth/Microsoft/ClientSecret
+  adx_sitesettingid: ee1bdd4b-7d12-4fc2-811a-4cad834991c2
+- adx_name: Authentication/Registration/LocalLoginEnabled
+  adx_sitesettingid: f0c6d3e0-e3fc-4a54-957f-ea62c09608d4
+  adx_value: false
+- adx_name: Authentication/OpenAuth/Facebook/AppId
+  adx_sitesettingid: f1a8d109-4dae-4fbc-962a-1eadd87227e0
+- adx_description: Enabling this setting will show all customer activity on the portal timeline.
+  adx_name: CustomerSupport/DisplayAllUserActivitiesOnTimeline
+  adx_sitesettingid: f21e3671-f8da-44aa-b2da-afac4eb995f9
+  adx_value: false
+- adx_name: Search/IndexQueryName
+  adx_sitesettingid: f66a892e-cf20-48c8-b86c-18fe837adb43
+  adx_value: Portal Search
+- adx_description: Denies use of the portal to minors. By default, it is set to false.
+  adx_name: Authentication/Registration/DenyMinors
+  adx_sitesettingid: f9d5f499-1f38-4607-8081-9249271b7992
+  adx_value: false

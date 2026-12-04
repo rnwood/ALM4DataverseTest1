@@ -1,0 +1,9 @@
+- adx_name: Grant Change to Content
+  adx_right: 1
+  adx_webpageaccesscontrolruleid: 7950e145-2674-4939-9612-265d9a859bc5
+- adx_name: Grant Change to Administrators
+  adx_right: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - f3a388f4-8932-4dc0-b9fd-5f9dd5f41233
+  adx_webpageaccesscontrolruleid: abf74e1f-2e52-4843-ad84-0f79b34ef4d6
+  adx_webpageid: ad8aa379-81d9-4be5-b603-ba66db2a1111
