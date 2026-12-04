@@ -48,7 +48,7 @@ jobs:
       id-token: write
     steps:
       - name: Deploy to TEST
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/deploy@e2e-power-pages-pr-182
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/deploy@e2e-sharepoint-pnp
         with:
           environment-name: 'TEST'
           shared-template-version: '3'

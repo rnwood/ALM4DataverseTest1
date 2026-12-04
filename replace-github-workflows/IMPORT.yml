@@ -31,7 +31,7 @@ jobs:
       contents: read
     steps:
       - name: Import
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/import@e2e-power-pages-pr-182
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/import@e2e-sharepoint-pnp
         with:
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}
           shared-template-version: '3'
