@@ -67,6 +67,7 @@ jobs:
           allow-no-subscriptions: true
 
       - name: Install dependencies
+        id: dependencies
         shell: pwsh
         working-directory: ${{ steps.artifacts.outputs.candidate_path }}
         env:
