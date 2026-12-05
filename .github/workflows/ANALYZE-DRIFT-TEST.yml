@@ -1,0 +1,120 @@
+name: E2E Drift Analysis
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_branch:
+        description: Branch whose latest successful BUILD is compared with TEST.
+        required: true
+        default: main
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+  id-token: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    environment: TEST
+    timeout-minutes: 180
+    steps:
+      - name: Check out the analyzer feature
+        uses: actions/checkout@v4
+        with:
+          repository: ALM4Dataverse/ALM4Dataverse
+          ref: agents/featureenv-drift-detection-analysis
+          path: framework
+
+      - name: Resolve deployed baseline and candidate BUILD artifacts
+        id: artifacts
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENVIRONMENT_NAME: TEST
+          BRANCH_NAME: ${{ inputs.candidate_branch }}
+          OUTPUT_ROOT: ${{ runner.temp }}/alm4dataverse-environment-analysis
+        run: |
+          & "$env:GITHUB_WORKSPACE/framework/.github/actions/analyze-environment/resolve-artifacts.ps1" `
+            -EnvironmentName $env:ENVIRONMENT_NAME `
+            -BranchName $env:BRANCH_NAME `
+            -OutputRoot $env:OUTPUT_ROOT
+
+      - name: Resolve TEST runtime configuration
+        shell: pwsh
+        env:
+          VARS_JSON: ${{ toJSON(vars) }}
+          SELECTED_SECRETS_JSON: >-
+            {"AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }}}
+          RESOLVED_ENVIRONMENT_NAME: TEST
+        run: |
+          & "$env:GITHUB_WORKSPACE/framework/.github/actions/common/resolve-prefixed-env.ps1"
+
+      - name: Validate authentication inputs
+        shell: pwsh
+        run: |
+          & "$env:GITHUB_WORKSPACE/framework/.github/actions/common/validate-auth.ps1"
+
+      - name: Log in to Azure with GitHub OIDC
+        uses: azure/login@v3
+        env:
+          AZURE_CORE_OUTPUT: none
+        with:
+          client-id: ${{ env.AZURE_CLIENT_SECRET == '' && env.AZURE_CLIENT_ID || '' }}
+          tenant-id: ${{ env.AZURE_CLIENT_SECRET == '' && env.AZURE_TENANT_ID || '' }}
+          creds: ${{ env.ALM_AZURE_CREDENTIALS || '' }}
+          allow-no-subscriptions: true
+
+      - name: Install dependencies
+        shell: pwsh
+        working-directory: ${{ steps.artifacts.outputs.candidate_path }}
+        env:
+          FRAMEWORK_ROOT: ${{ github.workspace }}/framework
+        run: |
+          & "$env:FRAMEWORK_ROOT/pipelines/scripts/installdependencies.ps1"
+
+      - name: Connect and analyze without changing Dataverse
+        shell: pwsh
+        working-directory: ${{ steps.artifacts.outputs.candidate_path }}
+        env:
+          FRAMEWORK_ROOT: ${{ github.workspace }}/framework
+          DATAVERSE_URL: ${{ env.DATAVERSE_URL }}
+          ENVIRONMENT_NAME: TEST
+          BASELINE_ARTIFACTS_PATH: ${{ steps.artifacts.outputs.baseline_path }}
+          CANDIDATE_ARTIFACTS_PATH: ${{ steps.artifacts.outputs.candidate_path }}
+          REPORT_PATH: ${{ github.workspace }}/environment-analysis-report.json
+          BASELINE_BUILD_ID: ${{ steps.artifacts.outputs.baseline_run_id }}
+          CANDIDATE_BUILD_ID: ${{ steps.artifacts.outputs.candidate_run_id }}
+          BASELINE_STATE: ${{ steps.artifacts.outputs.baseline_state }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & "$env:FRAMEWORK_ROOT/pipelines/scripts/connect.ps1" -Url $env:DATAVERSE_URL
+          $arguments = @{
+            CandidateArtifactsPath = $env:CANDIDATE_ARTIFACTS_PATH
+            EnvironmentName = $env:ENVIRONMENT_NAME
+            BaselineBuildId = $env:BASELINE_BUILD_ID
+            CandidateBuildId = $env:CANDIDATE_BUILD_ID
+            BaselineState = $env:BASELINE_STATE
+            ReportPath = $env:REPORT_PATH
+          }
+          if (-not [string]::IsNullOrWhiteSpace($env:BASELINE_ARTIFACTS_PATH)) {
+            $arguments.BaselineArtifactsPath = $env:BASELINE_ARTIFACTS_PATH
+          }
+          & "$env:FRAMEWORK_ROOT/pipelines/scripts/analyze-environment.ps1" @arguments
+          $summaryPath = [System.IO.Path]::ChangeExtension($env:REPORT_PATH, '.md')
+          if (-not (Test-Path -LiteralPath $summaryPath -PathType Leaf)) {
+            throw "Environment analysis Markdown summary was not created: $summaryPath"
+          }
+          Get-Content -LiteralPath $summaryPath -Raw | Out-File -LiteralPath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Upload environment analysis report
+        if: always() && hashFiles('environment-analysis-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: environment-analysis-report
+          path: |
+            environment-analysis-report.json
+            environment-analysis-report.md
+          retention-days: 90
+          if-no-files-found: error
