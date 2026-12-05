@@ -44,9 +44,9 @@ jobs:
       - name: Resolve TEST runtime configuration
         shell: pwsh
         env:
-          VARS_JSON: ${{ toJSON(vars) }}
+          VARS_JSON: '{}'
           SELECTED_SECRETS_JSON: >-
-            {"AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }}}
+            {"AZURE_CLIENT_ID": ${{ toJSON(secrets.AZURE_CLIENT_ID) }}, "AZURE_TENANT_ID": ${{ toJSON(secrets.AZURE_TENANT_ID) }}, "DATAVERSE_URL": ${{ toJSON(secrets.DATAVERSE_URL) }}}
           RESOLVED_ENVIRONMENT_NAME: TEST
         run: |
           & "$env:GITHUB_WORKSPACE/framework/.github/actions/common/resolve-prefixed-env.ps1"
@@ -66,60 +66,14 @@ jobs:
           creds: ${{ env.ALM_AZURE_CREDENTIALS || '' }}
           allow-no-subscriptions: true
 
-      - name: Install dependencies
-        id: dependencies
+      - name: Analyze and clean synthetic data fixture
+        id: analysis
         shell: pwsh
         working-directory: ${{ steps.artifacts.outputs.candidate_path }}
         env:
           FRAMEWORK_ROOT: ${{ github.workspace }}/framework
-        run: |
-          & "$env:FRAMEWORK_ROOT/pipelines/scripts/installdependencies.ps1"
-
-      - name: Seed reversible E2E data and runtime candidates
-        shell: pwsh
-        working-directory: ${{ steps.artifacts.outputs.candidate_path }}
-        env:
-          FRAMEWORK_ROOT: ${{ github.workspace }}/framework
-          DATAVERSE_URL: ${{ env.DATAVERSE_URL }}
-          FIXTURE_CONTACT_ID: 24f3ec66-9d6a-4f08-aec0-1aaad7f3ab43
-        run: |
-          $ErrorActionPreference = 'Stop'
-          & "$env:FRAMEWORK_ROOT/pipelines/scripts/connect.ps1" -Url $env:DATAVERSE_URL 6>$null
-          . "$env:FRAMEWORK_ROOT/pipelines/scripts/common.ps1"
-          $connection = Get-DataverseConnection
-          $fixtureId = [guid]::Parse($env:FIXTURE_CONTACT_ID)
-          $existing = @(Get-DataverseRecord -Connection $connection -TableName 'contact' -Id $fixtureId -Columns @('contactid'))
-          if ($existing.Count -gt 0) {
-            throw 'The reserved synthetic drift fixture ID already exists; cleanup is required before rerunning.'
-          }
-          $record = [pscustomobject]@{
-            firstname = 'ALM4'
-            lastname = 'Drift Analysis E2E fixture'
-            emailaddress1 = "alm4drift-delete-$($fixtureId.ToString('N'))@example.com"
-          }
-          $null = Set-DataverseRecord -Connection $connection -TableName 'contact' -InputObject $record -Id $fixtureId -CreateOnly
-          $definitions = @(Get-DataverseRecord -Connection $connection -TableName 'environmentvariabledefinition' -Columns @('schemaname') -Top 1)
-          if ($definitions.Count -gt 0 -and -not [string]::IsNullOrWhiteSpace([string]$definitions[0].schemaname)) {
-            $candidateValue = "analysis-candidate-$([guid]::NewGuid().ToString('N'))"
-            $variableName = "DataverseEnvVar_$($definitions[0].schemaname)"
-            Add-Content -LiteralPath $env:GITHUB_ENV -Value "$variableName=$candidateValue"
-            Write-Output "::add-mask::$candidateValue"
-          }
-          $references = @(Get-DataverseRecord -Connection $connection -TableName 'connectionreference' -Columns @('connectionreferencelogicalname') -Top 1)
-          if ($references.Count -gt 0 -and -not [string]::IsNullOrWhiteSpace([string]$references[0].connectionreferencelogicalname)) {
-            $candidateReferences = @{}
-            $candidateReferences[[string]$references[0].connectionreferencelogicalname] = [guid]::NewGuid().ToString()
-            $candidateJson = ConvertTo-Json -InputObject $candidateReferences -Compress
-            Add-Content -LiteralPath $env:GITHUB_ENV -Value "DATAVERSE_CONNECTION_REFS=$candidateJson"
-            Write-Output "::add-mask::$candidateJson"
-          }
-      - name: Connect and analyze without changing Dataverse
-        shell: pwsh
-        working-directory: ${{ steps.artifacts.outputs.candidate_path }}
-        env:
-          FRAMEWORK_ROOT: ${{ github.workspace }}/framework
-          DATAVERSE_URL: ${{ env.DATAVERSE_URL }}
           ENVIRONMENT_NAME: TEST
+          FIXTURE_CONTACT_ID: 24f3ec66-9d6a-4f08-aec0-1aaad7f3ab43
           BASELINE_ARTIFACTS_PATH: ${{ steps.artifacts.outputs.baseline_path }}
           CANDIDATE_ARTIFACTS_PATH: ${{ steps.artifacts.outputs.candidate_path }}
           REPORT_PATH: ${{ github.workspace }}/environment-analysis-report.json
@@ -128,39 +82,63 @@ jobs:
           BASELINE_STATE: ${{ steps.artifacts.outputs.baseline_state }}
         run: |
           $ErrorActionPreference = 'Stop'
-          & "$env:FRAMEWORK_ROOT/pipelines/scripts/connect.ps1" -Url $env:DATAVERSE_URL 6>$null
-          $arguments = @{
-            CandidateArtifactsPath = $env:CANDIDATE_ARTIFACTS_PATH
-            EnvironmentName = $env:ENVIRONMENT_NAME
-            BaselineBuildId = $env:BASELINE_BUILD_ID
-            CandidateBuildId = $env:CANDIDATE_BUILD_ID
-            BaselineState = $env:BASELINE_STATE
-            ReportPath = $env:REPORT_PATH
-          }
-          if (-not [string]::IsNullOrWhiteSpace($env:BASELINE_ARTIFACTS_PATH)) {
-            $arguments.BaselineArtifactsPath = $env:BASELINE_ARTIFACTS_PATH
-          }
-          & "$env:FRAMEWORK_ROOT/pipelines/scripts/analyze-environment.ps1" @arguments
-          $summaryPath = [System.IO.Path]::ChangeExtension($env:REPORT_PATH, '.md')
-          if (-not (Test-Path -LiteralPath $summaryPath -PathType Leaf)) {
-            throw "Environment analysis Markdown summary was not created: $summaryPath"
-          }
-          Get-Content -LiteralPath $summaryPath -Raw | Out-File -LiteralPath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-
-      - name: Remove synthetic E2E data fixture
-        if: always() && steps.dependencies.outcome == 'success'
-        shell: pwsh
-        env:
-          FRAMEWORK_ROOT: ${{ github.workspace }}/framework
-          DATAVERSE_URL: ${{ env.DATAVERSE_URL }}
-          FIXTURE_CONTACT_ID: 24f3ec66-9d6a-4f08-aec0-1aaad7f3ab43
-        run: |
-          $ErrorActionPreference = 'Stop'
+          & "./alm/pipelines/scripts/installdependencies.ps1"
           & "$env:FRAMEWORK_ROOT/pipelines/scripts/connect.ps1" -Url $env:DATAVERSE_URL 6>$null
           . "$env:FRAMEWORK_ROOT/pipelines/scripts/common.ps1"
-          $connection = Get-DataverseConnection
-          Remove-DataverseRecord -Connection $connection -TableName 'contact' -Id ([guid]::Parse($env:FIXTURE_CONTACT_ID)) -IfExists
-          Write-Host 'Synthetic data fixture cleanup completed.'
+          $connection = Get-DataverseConnection -GetDefault
+          $fixtureId = [guid]::Parse($env:FIXTURE_CONTACT_ID)
+          $existing = @(Get-DataverseRecord -Connection $connection -TableName 'contact' -Id $fixtureId -Columns @('contactid'))
+          if ($existing.Count -gt 0) {
+            throw 'The reserved synthetic drift fixture ID already exists; refusing to alter an existing record.'
+          }
+          $removeFixture = $true
+          try {
+            $record = [pscustomobject]@{
+              firstname = 'ALM4'
+              lastname = 'Drift Analysis E2E fixture'
+              emailaddress1 = "alm4drift-delete-$($fixtureId.ToString('N'))@example.com"
+            }
+            $null = Set-DataverseRecord -Connection $connection -TableName 'contact' -InputObject $record -Id $fixtureId -CreateOnly
+            $definitions = @(Get-DataverseRecord -Connection $connection -TableName 'environmentvariabledefinition' -Columns @('schemaname') -Top 1)
+            if ($definitions.Count -gt 0 -and -not [string]::IsNullOrWhiteSpace([string]$definitions[0].schemaname)) {
+              $candidateValue = "analysis-candidate-$([guid]::NewGuid().ToString('N'))"
+              $variableName = "DataverseEnvVar_$($definitions[0].schemaname)"
+              [Environment]::SetEnvironmentVariable($variableName, $candidateValue, 'Process')
+              Write-Output "::add-mask::$candidateValue"
+            }
+            $references = @(Get-DataverseRecord -Connection $connection -TableName 'connectionreference' -Columns @('connectionreferencelogicalname') -Top 1)
+            if ($references.Count -gt 0 -and -not [string]::IsNullOrWhiteSpace([string]$references[0].connectionreferencelogicalname)) {
+              $candidateReferences = @{}
+              $candidateReferences[[string]$references[0].connectionreferencelogicalname] = [guid]::NewGuid().ToString()
+              $candidateJson = ConvertTo-Json -InputObject $candidateReferences -Compress
+              [Environment]::SetEnvironmentVariable('DATAVERSE_CONNECTION_REFS', $candidateJson, 'Process')
+              Write-Output "::add-mask::$candidateJson"
+            }
+            $arguments = @{
+              CandidateArtifactsPath = $env:CANDIDATE_ARTIFACTS_PATH
+              EnvironmentName = $env:ENVIRONMENT_NAME
+              BaselineBuildId = $env:BASELINE_BUILD_ID
+              CandidateBuildId = $env:CANDIDATE_BUILD_ID
+              BaselineState = $env:BASELINE_STATE
+              ReportPath = $env:REPORT_PATH
+            }
+            if (-not [string]::IsNullOrWhiteSpace($env:BASELINE_ARTIFACTS_PATH)) {
+              $arguments.BaselineArtifactsPath = $env:BASELINE_ARTIFACTS_PATH
+            }
+            & "$env:FRAMEWORK_ROOT/pipelines/scripts/analyze-environment.ps1" @arguments
+            $summaryPath = [System.IO.Path]::ChangeExtension($env:REPORT_PATH, '.md')
+            if (-not (Test-Path -LiteralPath $summaryPath -PathType Leaf)) {
+              throw "Environment analysis Markdown summary was not created: $summaryPath"
+            }
+            Get-Content -LiteralPath $summaryPath -Raw | Out-File -LiteralPath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          }
+          finally {
+            if ($removeFixture) {
+              $null = Remove-DataverseRecord -Connection $connection -TableName 'contact' -Id $fixtureId -IfExists
+              Write-Host 'Synthetic data fixture cleanup completed.'
+            }
+          }
+
       - name: Upload environment analysis report
         if: always() && hashFiles('environment-analysis-report.json') != ''
         uses: actions/upload-artifact@v4
