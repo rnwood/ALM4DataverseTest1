@@ -98,6 +98,7 @@
         }
         @{
             uniqueName = 'msdyn_AppDeploymentAnchor'
+            minimumVersion = '9.2.26121.261207023'
         }
     )
 
