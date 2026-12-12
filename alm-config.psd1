@@ -88,6 +88,18 @@
         }
     )
 
+    # Dynamics 365 app packages that deployments must keep at a minimum version.
+    # An omitted minimumVersion is recorded from DEV by the next EXPORT.
+    d365Apps = @(
+        @{
+            uniqueName = 'msdyn_PowerAppsCheckerAnchor'
+            minimumVersion = '2.2.3546.1'
+        }
+        @{
+            uniqueName = 'msft_PowerAppsCardsAnchor'
+        }
+    )
+
     # Organization-table columns applied before deployment.
     # Example: @{ IsCustomControlsInCanvasAppsEnabled = $true }
     # Column names: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/organization
