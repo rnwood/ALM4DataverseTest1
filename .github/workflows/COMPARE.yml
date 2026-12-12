@@ -1,0 +1,54 @@
+# Setup generates this file from alm-config.psd1: direct edits are not supported.
+# Change deploymentEnvironments or scheduledAnalysisEnvironments, commit alm-config.psd1, and apply it again to regenerate.
+
+name: COMPARE
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Select the source branch and target environment to inspect.'
+        required: true
+        type: choice
+        options:
+          - 'main / TEST'
+
+permissions:
+  actions: read
+  contents: read
+  id-token: write
+
+jobs:
+  analyze_1:
+    name: 'Compare main / TEST'
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'main / TEST'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 360
+    environment:
+      name: 'TEST'
+      deployment: false
+    concurrency:
+      group: 'alm4dataverse-analysis-TEST'
+      cancel-in-progress: false
+    steps:
+      - name: 'Compare main / TEST'
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/analyze-environment@e2e-d365-apps-pr-211
+        with:
+          shared-template-version: '8'
+          environment-name: 'TEST'
+          branch-name: 'main'
+          vars-json: ${{ toJSON(vars) }}
+          # Add selected authentication and Dataverse runtime-value secrets explicitly to this JSON object.
+          secrets-json: >-
+            {
+              "AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }}
+            }
+
+      - name: 'Upload environment analysis report'
+        if: always() && hashFiles('environment-analysis-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: 'environment-analysis-1'
+          path: environment-analysis-report.json
+          retention-days: 90
+          if-no-files-found: error

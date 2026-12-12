@@ -13,10 +13,16 @@ run-name: Import ${{ github.ref_name }} by @${{ github.actor }}
 
 on:
   workflow_dispatch:
+    inputs:
+      source-commit:
+        description: Full commit SHA to import; empty uses the selected branch head.
+        required: false
+        type: string
 
 jobs:
   import:
-    runs-on: ubuntu-latest
+    runs-on: 'ubuntu-latest'
+    
     timeout-minutes: 360
     environment:
       # Read environment-scoped credentials without recording a release deployment.
@@ -31,10 +37,11 @@ jobs:
       contents: read
     steps:
       - name: Import
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/import@e2e-sharepoint-pnp-rebased
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/import@e2e-d365-apps-pr-211
         with:
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}
-          shared-template-version: '3'
+          source-commit: ${{ inputs['source-commit'] }}
+          shared-template-version: '8'
           vars-json: ${{ toJSON(vars) }}
           # Add any custom secrets explicitly to this JSON object.
           secrets-json: >-

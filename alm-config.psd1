@@ -40,6 +40,7 @@
             'deploymentEnvironments' = @(
                 'TEST'
             )
+            'scheduledAnalysisEnvironments' = @()
             'buildValidation' = @{
                 'environmentName' = 'TEST'
                 'baselineRelease' = ''
