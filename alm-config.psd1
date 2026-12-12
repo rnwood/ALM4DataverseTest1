@@ -97,7 +97,7 @@
             minimumVersion = '2.2.3546.1'
         }
         @{
-            uniqueName = 'msft_PowerAppsCardsAnchor'
+            uniqueName = 'msdyn_AppDeploymentAnchor'
         }
     )
 
