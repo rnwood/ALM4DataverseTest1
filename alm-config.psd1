@@ -298,8 +298,6 @@
     # Key = module name,
     # Value = version ('' = latest stable version, 'prerelease' = latest prerelease, or specific version).
     scriptDependencies = @{
-        # E2E: pin the released module containing the organization-setting type conversion.
-        'Rnwood.Dataverse.Data.PowerShell' = '3.5.5'
         # E2E SharePoint PnP template provisioning.
         'PnP.PowerShell' = '3.5.0'
     }
