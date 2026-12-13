@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="It changed again!/" languagecode="1033" />
     </Descriptions>
-    <Version>1.0.0.39</Version>
+    <Version>1.0.0.40</Version>
     <Managed>2</Managed>
     <Publisher>
       <UniqueName>RNW</UniqueName>
@@ -130,6 +130,7 @@
     <RootComponents>
       <RootComponent type="1" schemaName="rnw_table1" behavior="0" />
       <RootComponent type="300" schemaName="rnw_alm4dataversetestcodeapp_92de2" behavior="0" />
+      <RootComponent type="91" id="{325231ad-0af7-f111-a2d0-002248c7a356}" schemaName="Alm4dE2EPlugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=02d9284c3521f8a0" behavior="0" />
     </RootComponents>
     <MissingDependencies />
   </SolutionManifest>

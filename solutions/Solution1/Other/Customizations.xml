@@ -10,8 +10,10 @@
   <OrganizationSettings />
   <optionsets />
   <CustomControls />
+  <SolutionPluginAssemblies />
   <EntityDataProviders />
   <CanvasApps />
+  <managedidentities />
   <Languages>
     <Language>1033</Language>
   </Languages>
