@@ -7,6 +7,6 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0",
-    "playwright-m365-helpers": "0.0.8"
+    "otpauth": "^9.3.4"
   }
 }
