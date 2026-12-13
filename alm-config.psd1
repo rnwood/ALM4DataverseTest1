@@ -110,8 +110,8 @@
             )
             serviceAccountUpnConfigKey = 'DataverseServiceAccountUpn'
             solutionCheck = @{
-                'failThreshold' = 'High'
                 'enabled' = $false
+                'failThreshold' = 'High'
             }
             codeSites = @(
                 'code-sites/pages-e2e-182'
@@ -123,12 +123,12 @@
     # An omitted minimumVersion is recorded from DEV by the next EXPORT.
     d365Apps = @(
         @{
-            'minimumVersion' = '2.2.3546.1'
             'uniqueName' = 'msdyn_PowerAppsCheckerAnchor'
+            'minimumVersion' = '2.2.3546.1'
         }
         @{
-            'minimumVersion' = '9.2.26121.261207023'
             'uniqueName' = 'msdyn_AppDeploymentAnchor'
+            'minimumVersion' = '9.2.26121.261207023'
         }
     )
 
