@@ -78,6 +78,20 @@
                 'code-apps/portal'
             )
             codeAppPublishMethod = 'solution'
+            managedIdentities = @(
+                @{
+                    name = 'alm4d-e2e-identity'
+                    applicationId = '$(ALM4D_E2E_IDENTITY_APP_ID)'
+                    certificatePath = 'certs/Alm4dE2EPlugin.cer'
+                    certificateType = 'SelfSigned'
+                    version = 2
+                    component = @{
+                        type = 'PluginAssembly'
+                        name = 'Alm4dE2EPlugin'
+                    }
+                    federatedCredentialCheck = 'warn'
+                }
+            )
             serviceAccountUpnConfigKey = 'DataverseServiceAccountUpn'
             solutionCheck = @{
                 'failThreshold' = 'High'
