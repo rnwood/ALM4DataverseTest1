@@ -43,7 +43,7 @@ jobs:
       actions: write
     steps:
       - name: Export
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/export@e2e-d365-apps-pr-211
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/export@feat/managed-identity-support
         with:
           commit-message: ${{ inputs.commit-message }}
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}

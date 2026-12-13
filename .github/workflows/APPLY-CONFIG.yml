@@ -27,12 +27,12 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Apply configuration and commit changes
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/apply-config@e2e-d365-apps-pr-211
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/apply-config@feat/managed-identity-support
         with:
           # Optional. The built-in token opens a pull request with the regenerated
           # callers. GitHub blocks that token from changing .github/workflows, so those
           # files are placed in replace-github-workflows/ in the pull request.
           github-token: ${{ github.token }}
           preview: ${{ inputs.preview }}
-          shared-repository: rnwood/ALM4DataverseTest1Shared
-          shared-ref: e2e-d365-apps-pr-211
+          shared-repository: ALM4Dataverse/ALM4Dataverse
+          shared-ref: feat/managed-identity-support

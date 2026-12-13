@@ -49,7 +49,7 @@ jobs:
       id-token: write
     steps:
       - name: Deploy to TEST
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/deploy@e2e-d365-apps-pr-211
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/deploy@feat/managed-identity-support
         with:
           environment-name: 'TEST'
           shared-template-version: '8'
