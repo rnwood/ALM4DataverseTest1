@@ -51,7 +51,7 @@ jobs:
         uses: rnwood/ALM4DataverseTest1Shared/.github/actions/run-tests@e2e-playwright-tests
         with:
           environment-name: ${{ format('Dev-{0}', inputs.branch) }}
-          shared-template-version: '9'
+          shared-template-version: '10'
           test-filter: ${{ inputs.test-filter }}
           vars-json: ${{ toJSON(vars) }}
           # Add any custom secrets explicitly to this JSON object.
@@ -60,6 +60,12 @@ jobs:
               "ALM_TEST_E2E_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_PASSWORD']) }},
               "ALM_TEST_E2E_TOTP_SECRET": ${{ toJSON(secrets['ALM_TEST_E2E_TOTP_SECRET']) }}
             }
+
+      - name: Summarize Playwright report
+        if: always()
+        shell: pwsh
+        run: |
+          & "$env:GITHUB_WORKSPACE/alm/.github/actions/common/write-playwright-summary.ps1" -ReportDirectory 'self/playwright-report'
 
       - name: Upload Playwright report
         if: always()
