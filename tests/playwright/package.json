@@ -1,0 +1,12 @@
+{
+  "name": "alm4dataverse-ui-tests",
+  "private": true,
+  "scripts": {
+    "test:ui": "playwright test",
+    "test:ui:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.0",
+    "playwright-m365-helpers": "0.0.8"
+  }
+}

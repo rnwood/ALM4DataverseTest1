@@ -20,8 +20,8 @@
     # Repository setup metadata. Setup writes provider as 'GitHub' or 'azDO';
     # repository uses the selected provider's format and ref identifies the shared source ref.
     provider = 'GitHub'
-    repository = 'ALM4Dataverse/ALM4Dataverse'
-    ref = 'feat/managed-identity-support'
+    repository = 'rnwood/ALM4DataverseTest1Shared'
+    ref = 'e2e-playwright-tests'
 
     # GitHub setup options; ignored by Azure DevOps setup.
     GitHubUseEnvironments = $true
@@ -31,6 +31,22 @@
 
     # Azure DevOps setup options; ignored by GitHub setup.
     azDOUseAlm4DataverseExtension = $true
+
+    # Browser UI tests for the deployed application. This E2E repository uses one
+    # account slot with deliberately non-existent values to exercise warning and
+    # failure handling without risking a real account lockout.
+    playwright = @{
+        enabled              = $true
+        path                 = 'tests/playwright'
+        runOn                = @('preExport', 'preDeploy')
+        failOperation        = $true
+        timeoutMinutes       = 30
+        accounts             = @('e2e')
+        environmentMode      = 'OptIn'
+        environments         = @('Dev-main', 'TEST')
+        excludedEnvironments = @()
+        devWorkflow          = $true
+    }
 
     # Branch-specific environment and BUILD validation configuration.
     # Environment names refer to credentials configured in the selected provider.
