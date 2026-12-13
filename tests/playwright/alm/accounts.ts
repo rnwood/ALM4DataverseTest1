@@ -5,8 +5,11 @@ import * as path from 'path';
 type Account = {
   Id: string;
   Username: string;
-  PasswordEnvironmentVariable: string;
-  TotpEnvironmentVariable: string;
+  Authentication?: 'Password' | 'Certificate';
+  PasswordEnvironmentVariable?: string;
+  TotpEnvironmentVariable?: string;
+  CertificateEnvironmentVariable?: string;
+  CertificatePasswordEnvironmentVariable?: string;
   StorageState: string;
 };
 

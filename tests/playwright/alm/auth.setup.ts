@@ -1,17 +1,56 @@
 import { test as setup, expect, Browser, Page } from '@playwright/test';
 import * as OTPAuth from 'otpauth';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 
 type Account = {
   Id: string;
   Username: string;
-  PasswordEnvironmentVariable: string;
-  TotpEnvironmentVariable: string;
+  Authentication?: 'Password' | 'Certificate';
+  PasswordEnvironmentVariable?: string;
+  TotpEnvironmentVariable?: string;
+  CertificateEnvironmentVariable?: string;
+  CertificatePasswordEnvironmentVariable?: string;
   StorageState: string;
 };
 
 const accounts: Account[] = JSON.parse(process.env.ALM_TEST_ACCOUNTS ?? '[]');
+const loginHost = 'login.microsoftonline.com';
+const loginOrigin = `https://${loginHost}`;
+
+// Entra ID renders a hidden, off-screen password input on the username page.
+// Excluding moveOffScreen keeps the helper on the real password step instead of
+// filling that phantom field and timing out later.
+const usernameSelectors = [
+  'input[type=email]:visible',
+  'input[name=loginfmt]:visible',
+  'input[placeholder*="Email" i]:visible',
+  'input[placeholder*="phone" i]:visible',
+];
+const passwordSelectors = [
+  'input#i0118:not(.moveOffScreen):visible',
+  'input[type=password]:not(.moveOffScreen):visible',
+  'input[name=passwd]:not(.moveOffScreen):visible',
+];
+const certificateLinkSelectors = [
+  '#idA_PWD_SwitchToCertificate:visible',
+  'a:has-text("Sign in with a certificate"):visible',
+  'button:has-text("Sign in with a certificate"):visible',
+];
+const otpSelectors = [
+  'input#idTxtBx_SAOTCC_OTC:visible',
+  'input[name=otc]:visible',
+  'input[placeholder*="code" i]:visible',
+];
+const signInErrorSelectors = [
+  '#usernameError',
+  '#passwordError',
+  '#errorText',
+  '#loginMessage',
+  '#idDiv_SAOTCAS_Description',
+  'div[role=alert]',
+];
 
 function requireValue(name: string): string {
   const value = process.env[name];
@@ -21,13 +60,44 @@ function requireValue(name: string): string {
   return value;
 }
 
-async function waitForVisible(page: Page, selectors: string[], timeout = 20000) {
+function isLoginPage(page: Page): boolean {
+  return page.url().toLowerCase().includes(loginHost);
+}
+
+async function readSignInError(page: Page): Promise<string> {
+  for (const selector of signInErrorSelectors) {
+    const element = page.locator(selector).first();
+    if (await element.isVisible().catch(() => false)) {
+      const text = ((await element.innerText().catch(() => '')) || (await element.textContent().catch(() => '')) || '').trim();
+      if (text) {
+        return text.replace(/\s+/g, ' ');
+      }
+    }
+  }
+  return '';
+}
+
+async function failWithSignInError(page: Page, account: Account): Promise<never> {
+  const detail = await readSignInError(page);
+  const suffix = detail ? `: ${detail}` : `; the page stayed at ${page.url()}`;
+  throw new Error(`Entra ID could not sign in account slot '${account.Id}'${suffix}`);
+}
+
+async function waitForVisible(page: Page, selectors: string[], timeout = 30000, account?: Account): Promise<{ locator: ReturnType<Page['locator']>; selector: string } | null> {
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
+    if (!isLoginPage(page)) {
+      return null;
+    }
+    const error = await readSignInError(page);
+    if (error) {
+      const slot = account ? ` for account slot '${account.Id}'` : '';
+      throw new Error(`Entra ID rejected the sign-in${slot}: ${error}`);
+    }
     for (const selector of selectors) {
-      const field = page.locator(selector).first();
-      if (await field.isVisible().catch(() => false)) {
-        return field;
+      const locator = page.locator(selector).first();
+      if (await locator.isVisible().catch(() => false)) {
+        return { locator, selector };
       }
     }
     await page.waitForTimeout(250);
@@ -35,91 +105,161 @@ async function waitForVisible(page: Page, selectors: string[], timeout = 20000) 
   throw new Error(`None of the expected Entra ID fields appeared: ${selectors.join(', ')}`);
 }
 
-async function submitVisible(page: Page) {
+async function submitVisible(page: Page): Promise<void> {
   await page.locator('input[type=submit]:visible, button[type=submit]:visible').first().click();
 }
 
-async function signIn(browser: Browser, account: Account) {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  try {
-    const baseUrl = process.env.ALM_TEST_BASE_URL ?? '';
-    if (!baseUrl) {
-      throw new Error('ALM_TEST_BASE_URL is missing.');
+async function completeSignIn(page: Page, account: Account): Promise<void> {
+  const deadline = Date.now() + 90000;
+  while (Date.now() < deadline) {
+    if (!isLoginPage(page)) {
+      return;
     }
-    const password = requireValue(account.PasswordEnvironmentVariable);
-    const totpSecret = account.TotpEnvironmentVariable
-      ? requireValue(account.TotpEnvironmentVariable)
-      : '';
-
-    await page.goto(baseUrl);
-
-    const usernameField = await waitForVisible(page, [
-      'input[type=email]:visible',
-      'input[name=loginfmt]:visible',
-      'input[placeholder*="Email" i]:visible',
-      'input[placeholder*="phone" i]:visible',
-    ]);
-    await usernameField.fill(account.Username);
-    await submitVisible(page);
-
-    const passwordField = await waitForVisible(page, [
-      'input[type=password]:visible',
-      'input[name=passwd]:visible',
-    ]);
-    await passwordField.fill(password);
-    await submitVisible(page);
-
-    if (totpSecret) {
-      // An Authenticator push prompt offers "Sign in another way"; switch to the
-      // software TOTP option before entering the generated code.
-      const otherWay = page.locator('a#signInAnotherWay:visible').first();
-      if (await otherWay.isVisible({ timeout: 3000 }).catch(() => false)) {
-        await otherWay.click();
-        const otpOption = page.locator('div[data-value="PhoneAppOTP"]:visible').first();
-        if (await otpOption.isVisible({ timeout: 5000 }).catch(() => false)) {
-          await otpOption.click();
-        }
-      }
-
-      const otpField = await waitForVisible(page, [
-        'input#idTxtBx_SAOTCC_OTC:visible',
-        'input[name=otc]:visible',
-        'input[placeholder*="code" i]:visible',
-      ]);
-      const totp = new OTPAuth.TOTP({
-        issuer: 'Microsoft',
-        label: account.Username,
-        algorithm: 'SHA1',
-        digits: 6,
-        period: 30,
-        secret: totpSecret,
-      });
-      await otpField.fill(totp.generate());
-      await submitVisible(page);
+    const error = await readSignInError(page);
+    if (error) {
+      throw new Error(`Entra ID could not sign in account slot '${account.Id}': ${error}`);
     }
 
     const staySignedIn = page.locator('input[type=submit][value="Yes"]:visible, button:has-text("Yes"):visible').first();
-    if (await staySignedIn.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await staySignedIn.click();
+    if (await staySignedIn.isVisible().catch(() => false)) {
+      await staySignedIn.click().catch(() => undefined);
+    }
+    await page.waitForTimeout(250);
+  }
+  await failWithSignInError(page, account);
+}
+
+async function signInWithPassword(page: Page, account: Account): Promise<void> {
+  if (!isLoginPage(page)) {
+    return;
+  }
+  const password = requireValue(account.PasswordEnvironmentVariable ?? '');
+  const totpSecret = account.TotpEnvironmentVariable
+    ? requireValue(account.TotpEnvironmentVariable)
+    : '';
+
+  const usernameStep = await waitForVisible(page, usernameSelectors, 30000, account);
+  if (usernameStep) {
+    await usernameStep.locator.fill(account.Username);
+    await submitVisible(page);
+  }
+
+  const passwordStep = await waitForVisible(page, passwordSelectors, 30000, account);
+  if (!passwordStep) {
+    return;
+  }
+  await passwordStep.locator.fill(password);
+  await submitVisible(page);
+
+  if (!totpSecret) {
+    return;
+  }
+
+  // An Authenticator push prompt offers "Sign in another way"; switch to the
+  // software TOTP option before entering the generated code.
+  const otherWay = page.locator('#signInAnotherWay:visible, a:has-text("Sign in another way"):visible').first();
+  if (await otherWay.isVisible({ timeout: 5000 }).catch(() => false)) {
+    await otherWay.click().catch(() => undefined);
+    const otpOption = page.locator('div[data-value="PhoneAppOTP"]:visible').first();
+    if (await otpOption.isVisible({ timeout: 5000 }).catch(() => false)) {
+      await otpOption.click().catch(() => undefined);
+    }
+  }
+
+  const otpStep = await waitForVisible(page, otpSelectors, 30000, account);
+  if (!otpStep) {
+    return;
+  }
+  const totp = new OTPAuth.TOTP({
+    issuer: 'Microsoft',
+    label: account.Username,
+    algorithm: 'SHA1',
+    digits: 6,
+    period: 30,
+    secret: totpSecret,
+  });
+  await otpStep.locator.fill(totp.generate());
+  await submitVisible(page);
+}
+
+async function signInWithCertificate(page: Page, account: Account): Promise<void> {
+  if (!isLoginPage(page)) {
+    return;
+  }
+
+  const firstStep = await waitForVisible(page, [...certificateLinkSelectors, ...usernameSelectors], 60000, account);
+  if (!firstStep) {
+    return;
+  }
+
+  if (certificateLinkSelectors.includes(firstStep.selector)) {
+    await firstStep.locator.click();
+    return;
+  }
+
+  await firstStep.locator.fill(account.Username);
+  await submitVisible(page);
+
+  // The certificate link can live on the password page after the username is
+  // accepted. Some tenants skip it and start the browser certificate prompt
+  // immediately, which appears as a navigation away from the sign-in host.
+  const certificateStep = await waitForVisible(page, certificateLinkSelectors, 30000, account);
+  if (certificateStep) {
+    await certificateStep.locator.click();
+  }
+}
+
+async function createContext(browser: Browser, account: Account, temporaryDirectory: string) {
+  if ((account.Authentication ?? 'Password') !== 'Certificate') {
+    return browser.newContext();
+  }
+
+  const certificate = requireValue(account.CertificateEnvironmentVariable ?? '').replace(/\s+/g, '');
+  const pfxPath = path.join(temporaryDirectory, `${account.Id}.pfx`);
+  fs.writeFileSync(pfxPath, Buffer.from(certificate, 'base64'));
+  const passphrase = account.CertificatePasswordEnvironmentVariable
+    ? requireValue(account.CertificatePasswordEnvironmentVariable)
+    : undefined;
+
+  return browser.newContext({
+    clientCertificates: [{ origin: loginOrigin, pfxPath, passphrase }],
+  });
+}
+
+async function signIn(browser: Browser, account: Account): Promise<void> {
+  const baseUrl = process.env.ALM_TEST_BASE_URL ?? '';
+  if (!baseUrl) {
+    throw new Error('ALM_TEST_BASE_URL is missing.');
+  }
+
+  const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'alm-playwright-auth-'));
+  let context: Awaited<ReturnType<typeof createContext>> | undefined;
+  try {
+    context = await createContext(browser, account, temporaryDirectory);
+    const page = await context.newPage();
+    await page.goto(baseUrl);
+
+    if ((account.Authentication ?? 'Password') === 'Certificate') {
+      await signInWithCertificate(page, account);
+    }
+    else {
+      await signInWithPassword(page, account);
     }
 
-    await page.waitForURL(
-      (url) => !url.hostname.includes('login.microsoftonline.com'),
-      { timeout: 60000 }
-    );
+    await completeSignIn(page, account);
 
     const storagePath = path.resolve(__dirname, '..', account.StorageState);
     fs.mkdirSync(path.dirname(storagePath), { recursive: true });
     await context.storageState({ path: storagePath });
   }
   finally {
-    await context.close();
+    await context?.close().catch(() => undefined);
+    fs.rmSync(temporaryDirectory, { recursive: true, force: true });
   }
 }
 
 setup.describe.configure({ mode: 'serial' });
-setup.setTimeout(120000);
+setup.setTimeout(180000);
 
 for (const account of accounts) {
   setup(`sign in account slot ${account.Id}`, async ({ browser }) => {
