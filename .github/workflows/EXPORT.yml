@@ -43,15 +43,17 @@ jobs:
       actions: write
     steps:
       - name: Export
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/export@feat/managed-identity-support
+        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/export@e2e-playwright-tests
         with:
           commit-message: ${{ inputs.commit-message }}
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}
-          shared-template-version: '8'
+          shared-template-version: '9'
           vars-json: ${{ toJSON(vars) }}
           # Add any custom secrets explicitly to this JSON object.
           secrets-json: >-
             {
               "AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }},
-              "WORKFLOW_DISPATCH_TOKEN": ${{ toJSON(secrets.WORKFLOW_DISPATCH_TOKEN || secrets.GH_WORKFLOW_TOKEN) }}
+              "WORKFLOW_DISPATCH_TOKEN": ${{ toJSON(secrets.WORKFLOW_DISPATCH_TOKEN || secrets.GH_WORKFLOW_TOKEN) }},
+              "ALM_TEST_E2E_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_PASSWORD']) }},
+              "ALM_TEST_E2E_TOTP_SECRET": ${{ toJSON(secrets['ALM_TEST_E2E_TOTP_SECRET']) }}
             }
