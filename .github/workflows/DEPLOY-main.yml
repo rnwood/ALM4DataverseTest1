@@ -49,7 +49,7 @@ jobs:
       id-token: write
     steps:
       - name: Deploy to TEST
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/deploy@feat/managed-identity-support
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/deploy@fix/compare-deployment-surfaces
         with:
           environment-name: 'TEST'
           shared-template-version: '8'

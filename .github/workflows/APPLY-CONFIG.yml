@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Apply configuration and commit changes
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/apply-config@feat/managed-identity-support
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/apply-config@fix/compare-deployment-surfaces
         with:
           # Optional. The built-in token opens a pull request with the regenerated
           # callers. GitHub blocks that token from changing .github/workflows, so those
@@ -35,4 +35,4 @@ jobs:
           github-token: ${{ github.token }}
           preview: ${{ inputs.preview }}
           shared-repository: ALM4Dataverse/ALM4Dataverse
-          shared-ref: feat/managed-identity-support
+          shared-ref: fix/compare-deployment-surfaces

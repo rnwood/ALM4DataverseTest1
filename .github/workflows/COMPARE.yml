@@ -32,7 +32,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: 'Compare main / TEST'
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/analyze-environment@feat/managed-identity-support
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/analyze-environment@fix/compare-deployment-surfaces
         with:
           shared-template-version: '8'
           environment-name: 'TEST'
