@@ -43,11 +43,11 @@ jobs:
       actions: write
     steps:
       - name: Export
-        uses: rnwood/ALM4DataverseTest1Shared/.github/actions/export@e2e-playwright-tests
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/export@fix/compare-deployment-surfaces
         with:
           commit-message: ${{ inputs.commit-message }}
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}
-          shared-template-version: '10'
+          shared-template-version: '8'
           vars-json: ${{ toJSON(vars) }}
           # Add any custom secrets explicitly to this JSON object.
           secrets-json: >-

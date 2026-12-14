@@ -37,7 +37,7 @@ jobs:
       contents: read
     steps:
       - name: Import
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/import@feat/managed-identity-support
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/import@fix/compare-deployment-surfaces
         with:
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}
           source-commit: ${{ inputs['source-commit'] }}
