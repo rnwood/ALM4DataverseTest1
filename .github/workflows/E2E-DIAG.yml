@@ -57,19 +57,32 @@ jobs:
               if ($_.Exception.InnerException) { Write-Host "SIMPLE INNER: $($_.Exception.InnerException.ToString())" }
               Write-Host "SIMPLE STACK: $($_.ScriptStackTrace)"
             }
-            try {
-              $query = [Microsoft.Xrm.Sdk.Query.QueryExpression]::new($table)
-              $query.ColumnSet = [Microsoft.Xrm.Sdk.Query.ColumnSet]::new([string[]]@('msdyn_componenttype'))
-              $query.TopCount = 5
-              $request = [Microsoft.Xrm.Sdk.Messages.RetrieveMultipleRequest]::new()
-              $request.Query = $query
-              $response = $conn.Execute($request)
-              Write-Host "RAW OK count=$($response.Entities.Count)"
-              foreach ($entity in $response.Entities) {
-                Write-Host "RAW ENTITY logical='$($entity.LogicalName)' id=$($entity.Id) attrs=$(@($entity.Attributes.Keys) -join ',')"
-              }
-            }
-            catch {
-              Write-Host "RAW ERR: $($_.Exception.ToString())"
-            }
+          }
+          try {
+            $countColumns = @('msdyn_componenttype', 'msdyn_componentlogicalname', 'msdyn_primaryentityname', 'msdyn_subtype', 'msdyn_total')
+            $countRows = @(Get-DataverseRecord -Connection $conn -TableName 'msdyn_solutioncomponentcountsummary' -Columns $countColumns -Top 5000 -ErrorAction Stop)
+            Write-Host "COUNT FULL OK count=$($countRows.Count)"
+          }
+          catch {
+            Write-Host "COUNT FULL ERR: $($_.Exception.ToString())"
+            Write-Host "COUNT FULL STACK: $($_.ScriptStackTrace)"
+          }
+          try {
+            $summaryColumns = @('msdyn_componenttype', 'msdyn_componenttypename', 'msdyn_componentlogicalname', 'msdyn_primaryentityname', 'msdyn_primaryidattribute', 'msdyn_objectid', 'msdyn_displayname', 'msdyn_name', 'msdyn_uniquename')
+            $summaryRows = @(Get-DataverseRecord -Connection $conn -TableName 'msdyn_solutioncomponentsummary' -Columns $summaryColumns -Top 5000 -ErrorAction Stop)
+            Write-Host "SUMMARY FULL OK count=$($summaryRows.Count)"
+          }
+          catch {
+            Write-Host "SUMMARY FULL ERR: $($_.Exception.ToString())"
+            Write-Host "SUMMARY FULL STACK: $($_.ScriptStackTrace)"
+          }
+          try {
+            $liveSolution = Get-DataverseRecord -Connection $conn -TableName 'solution' -Columns @('solutionid', 'uniquename', 'version', 'ismanaged') -FilterValues @{ uniquename = 'Solution1' } -ErrorAction Stop | Select-Object -First 1
+            Write-Host "SOLUTION id=$($liveSolution.solutionid) unique=$($liveSolution.uniquename)"
+            $summaryFiltered = @(Get-DataverseRecord -Connection $conn -TableName 'msdyn_solutioncomponentsummary' -Columns $summaryColumns -FilterValues @{ msdyn_solutionid = [string]$liveSolution.solutionid } -Top 5000 -ErrorAction Stop)
+            Write-Host "SUMMARY FILTERED OK count=$($summaryFiltered.Count)"
+          }
+          catch {
+            Write-Host "SUMMARY FILTERED ERR: $($_.Exception.ToString())"
+            Write-Host "SUMMARY FILTERED STACK: $($_.ScriptStackTrace)"
           }
