@@ -32,7 +32,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: 'Compare main / TEST'
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/analyze-environment@docs/setup-cli-plan
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/analyze-environment@main
         with:
           shared-template-version: '8'
           environment-name: 'TEST'
