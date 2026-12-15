@@ -1,0 +1,75 @@
+name: E2E-DIAG
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: 'TEST'
+      deployment: false
+    steps:
+      - name: Log in to Azure with GitHub OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Diagnose summary table queries
+        shell: pwsh
+        env:
+          DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
+          DATAVERSESERVICEACCOUNTUPN: ${{ vars.DATAVERSESERVICEACCOUNTUPN }}
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Install-Module -Name Rnwood.Dataverse.Data.PowerShell -RequiredVersion 4.1.0 -Force -Scope CurrentUser -Repository PSGallery
+          Import-Module -Name Rnwood.Dataverse.Data.PowerShell -RequiredVersion 4.1.0 -Force
+          $conn = Get-DataverseConnection -Url $env:DATAVERSE_URL -DefaultAzureCredential
+          $who = Get-DataverseWhoAmI -Connection $conn
+          Write-Host "WhoAmI org=$($who.OrganizationId) user=$($who.UserId)"
+          foreach ($table in @('msdyn_solutioncomponentcountsummary', 'msdyn_solutioncomponentsummary')) {
+            Write-Host "=== TABLE $table ==="
+            try {
+              $md = Get-DataverseEntityMetadata -Connection $conn -EntityName $table
+              Write-Host "METADATA logical=$($md.LogicalName) id=$($md.MetadataId) primaryId=$($md.PrimaryIdAttribute)"
+            }
+            catch {
+              Write-Host "METADATA ERR: $($_.Exception.ToString())"
+            }
+            try {
+              $rows = @(Get-DataverseRecord -Connection $conn -TableName $table -Columns @('msdyn_componenttype') -Top 5 -Verbose -ErrorAction Stop)
+              Write-Host "SIMPLE OK count=$($rows.Count)"
+              if ($rows.Count -gt 0) {
+                Write-Host "SIMPLE FIRST: $($rows[0] | Format-List * | Out-String)"
+              }
+            }
+            catch {
+              Write-Host "SIMPLE ERR: $($_.Exception.ToString())"
+              if ($_.Exception.InnerException) { Write-Host "SIMPLE INNER: $($_.Exception.InnerException.ToString())" }
+              Write-Host "SIMPLE STACK: $($_.ScriptStackTrace)"
+            }
+            try {
+              $query = [Microsoft.Xrm.Sdk.Query.QueryExpression]::new($table)
+              $query.ColumnSet = [Microsoft.Xrm.Sdk.Query.ColumnSet]::new([string[]]@('msdyn_componenttype'))
+              $query.TopCount = 5
+              $request = [Microsoft.Xrm.Sdk.Messages.RetrieveMultipleRequest]::new()
+              $request.Query = $query
+              $response = $conn.Execute($request)
+              Write-Host "RAW OK count=$($response.Entities.Count)"
+              foreach ($entity in $response.Entities) {
+                Write-Host "RAW ENTITY logical='$($entity.LogicalName)' id=$($entity.Id) attrs=$(@($entity.Attributes.Keys) -join ',')"
+              }
+            }
+            catch {
+              Write-Host "RAW ERR: $($_.Exception.ToString())"
+            }
+          }
