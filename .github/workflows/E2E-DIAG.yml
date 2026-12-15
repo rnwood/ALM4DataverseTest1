@@ -4,17 +4,34 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   id-token: write
 
 jobs:
-  diagnose:
+  full-analysis:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
       name: 'TEST'
       deployment: false
     steps:
+      - name: Download candidate artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: artifacts
+          path: candidate
+          run-id: 49618772665
+          github-token: ${{ github.token }}
+
+      - name: Download baseline artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: artifacts
+          path: baseline
+          run-id: 49227953408
+          github-token: ${{ github.token }}
+
       - name: Log in to Azure with GitHub OIDC
         uses: azure/login@v3
         with:
@@ -22,7 +39,7 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           allow-no-subscriptions: true
 
-      - name: Diagnose summary table queries
+      - name: Run analysis with query logging
         shell: pwsh
         env:
           DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
@@ -31,58 +48,22 @@ jobs:
           AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
         run: |
           $ErrorActionPreference = 'Stop'
-          Install-Module -Name Rnwood.Dataverse.Data.PowerShell -RequiredVersion 4.1.0 -Force -Scope CurrentUser -Repository PSGallery
-          Import-Module -Name Rnwood.Dataverse.Data.PowerShell -RequiredVersion 4.1.0 -Force
-          $conn = Get-DataverseConnection -Url $env:DATAVERSE_URL -DefaultAzureCredential
-          $who = Get-DataverseWhoAmI -Connection $conn
-          Write-Host "WhoAmI org=$($who.OrganizationId) user=$($who.UserId)"
-          foreach ($table in @('msdyn_solutioncomponentcountsummary', 'msdyn_solutioncomponentsummary')) {
-            Write-Host "=== TABLE $table ==="
-            try {
-              $md = Get-DataverseEntityMetadata -Connection $conn -EntityName $table
-              Write-Host "METADATA logical=$($md.LogicalName) id=$($md.MetadataId) primaryId=$($md.PrimaryIdAttribute)"
-            }
-            catch {
-              Write-Host "METADATA ERR: $($_.Exception.ToString())"
-            }
-            try {
-              $rows = @(Get-DataverseRecord -Connection $conn -TableName $table -Columns @('msdyn_componenttype') -Top 5 -Verbose -ErrorAction Stop)
-              Write-Host "SIMPLE OK count=$($rows.Count)"
-              if ($rows.Count -gt 0) {
-                Write-Host "SIMPLE FIRST: $($rows[0] | Format-List * | Out-String)"
-              }
-            }
-            catch {
-              Write-Host "SIMPLE ERR: $($_.Exception.ToString())"
-              if ($_.Exception.InnerException) { Write-Host "SIMPLE INNER: $($_.Exception.InnerException.ToString())" }
-              Write-Host "SIMPLE STACK: $($_.ScriptStackTrace)"
-            }
-          }
+          $solutions = Join-Path $env:GITHUB_WORKSPACE 'candidate/alm/pipelines/scripts/environment-analysis/solutions.ps1'
+          $content = Get-Content -LiteralPath $solutions -Raw
+          $needle = 'return @(Get-DataverseRecord @queryParameters)'
+          $replacement = "try {`n    return @(Get-DataverseRecord @queryParameters)`n} catch {`n    Write-Host `"QUERY_FAIL table=`$TableName solutionId=`$SolutionId columns=`$(`$columns -join ',') filterValues=`$(`$queryParameters['FilterValues'] | ConvertTo-Json -Compress)`"`n    Write-Host `"QUERY_EXCEPTION: `$(`$_.Exception.ToString())`"`n    Write-Host `"QUERY_STACK: `$(`$_.ScriptStackTrace)`"`n    throw`n}"
+          if (-not $content.Contains($needle)) { throw 'Query return line not found in candidate artifact.' }
+          Set-Content -LiteralPath $solutions -Value ($content.Replace($needle, $replacement)) -NoNewline
+          Set-Location (Join-Path $env:GITHUB_WORKSPACE 'candidate')
+          & './alm/pipelines/scripts/installdependencies.ps1'
+          & './alm/pipelines/scripts/connect.ps1' -Url $env:DATAVERSE_URL
+          $env:ALM_ENVIRONMENT_NAME = 'TEST'
           try {
-            $countColumns = @('msdyn_componenttype', 'msdyn_componentlogicalname', 'msdyn_primaryentityname', 'msdyn_subtype', 'msdyn_total')
-            $countRows = @(Get-DataverseRecord -Connection $conn -TableName 'msdyn_solutioncomponentcountsummary' -Columns $countColumns -Top 5000 -ErrorAction Stop)
-            Write-Host "COUNT FULL OK count=$($countRows.Count)"
+            & './alm/pipelines/scripts/analyze-environment.ps1' -BaselineArtifactsPath (Join-Path $env:GITHUB_WORKSPACE 'baseline') -CandidateArtifactsPath (Join-Path $env:GITHUB_WORKSPACE 'candidate') -EnvironmentName TEST -ReportPath (Join-Path $env:GITHUB_WORKSPACE 'report.json')
+            Write-Host 'FULL_ANALYSIS_OK'
           }
           catch {
-            Write-Host "COUNT FULL ERR: $($_.Exception.ToString())"
-            Write-Host "COUNT FULL STACK: $($_.ScriptStackTrace)"
-          }
-          try {
-            $summaryColumns = @('msdyn_componenttype', 'msdyn_componenttypename', 'msdyn_componentlogicalname', 'msdyn_primaryentityname', 'msdyn_primaryidattribute', 'msdyn_objectid', 'msdyn_displayname', 'msdyn_name', 'msdyn_uniquename')
-            $summaryRows = @(Get-DataverseRecord -Connection $conn -TableName 'msdyn_solutioncomponentsummary' -Columns $summaryColumns -Top 5000 -ErrorAction Stop)
-            Write-Host "SUMMARY FULL OK count=$($summaryRows.Count)"
-          }
-          catch {
-            Write-Host "SUMMARY FULL ERR: $($_.Exception.ToString())"
-            Write-Host "SUMMARY FULL STACK: $($_.ScriptStackTrace)"
-          }
-          try {
-            $liveSolution = Get-DataverseRecord -Connection $conn -TableName 'solution' -Columns @('solutionid', 'uniquename', 'version', 'ismanaged') -FilterValues @{ uniquename = 'Solution1' } -ErrorAction Stop | Select-Object -First 1
-            Write-Host "SOLUTION id=$($liveSolution.solutionid) unique=$($liveSolution.uniquename)"
-            $summaryFiltered = @(Get-DataverseRecord -Connection $conn -TableName 'msdyn_solutioncomponentsummary' -Columns $summaryColumns -FilterValues @{ msdyn_solutionid = [string]$liveSolution.solutionid } -Top 5000 -ErrorAction Stop)
-            Write-Host "SUMMARY FILTERED OK count=$($summaryFiltered.Count)"
-          }
-          catch {
-            Write-Host "SUMMARY FILTERED ERR: $($_.Exception.ToString())"
-            Write-Host "SUMMARY FILTERED STACK: $($_.ScriptStackTrace)"
+            Write-Host "FULL_ANALYSIS_ERR: $($_.Exception.ToString())"
+            Write-Host "FULL_ANALYSIS_STACK: $($_.ScriptStackTrace)"
+            throw
           }
