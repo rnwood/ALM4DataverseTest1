@@ -26,7 +26,7 @@
     cloud = 'public'
     cmrApps = @(
         @{
-            appId = '2fff4d12-3321-4e9d-8829-fabda5955fe8'
+            appId = '60de2958-6719-4e4b-beb0-7605ee929c28'
             deploymentMode = 'artifact'
             targetDisplayName = 'ALM4D CMR E2E Artifact Target'
         }
