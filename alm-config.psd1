@@ -21,7 +21,16 @@
     # repository uses the selected provider's format and ref identifies the shared source ref.
     provider = 'GitHub'
     repository = 'ALM4Dataverse/ALM4Dataverse'
-    ref = 'main'
+    ref = 'feat/cmr-public-api'
+
+    cloud = 'public'
+    cmrApps = @(
+        @{
+            appId = '2fff4d12-3321-4e9d-8829-fabda5955fe8'
+            deploymentMode = 'artifact'
+            targetDisplayName = 'ALM4D CMR E2E Artifact Target'
+        }
+    )
 
     # GitHub setup options; ignored by Azure DevOps setup.
     GitHubUseEnvironments = $true
