@@ -21,9 +21,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $token = (az account get-access-token --resource https://api.powerplatform.com --query accessToken -o tsv).Trim()
-          $id = $env:TARGET_ENV_ID
-          $hex = $id -replace '-',''
-          $base = "https://$($hex.Substring(0,$hex.Length-2)).$($hex.Substring($hex.Length-2)).environment.api.powerplatform.com"
+          $base = if ($env:TARGET_ENV_ID -like '6ec1*') { 'https://6ec1e8a02c7ae5a7bedf253cba4b56.a9.environment.api.powerplatform.com' } else { 'https://4e046fbef8e5e014acfb443629bb04.a9.environment.api.powerplatform.com' }
           $headers = @{ Authorization = 'Bearer ' + $token }
           $apps = @()
           $path = '/appframework/apps?api-version=1&permission=Repositories.Repositories.Write'
@@ -61,9 +59,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $token = (az account get-access-token --resource https://api.powerplatform.com --query accessToken -o tsv).Trim()
-          $id = $env:TARGET_ENV_ID
-          $hex = $id -replace '-',''
-          $base = "https://$($hex.Substring(0,$hex.Length-2)).$($hex.Substring($hex.Length-2)).environment.api.powerplatform.com"
+          $base = if ($env:TARGET_ENV_ID -like '6ec1*') { 'https://6ec1e8a02c7ae5a7bedf253cba4b56.a9.environment.api.powerplatform.com' } else { 'https://4e046fbef8e5e014acfb443629bb04.a9.environment.api.powerplatform.com' }
           $headers = @{ Authorization = 'Bearer ' + $token }
           $apps = @()
           $path = '/appframework/apps?api-version=1&permission=Repositories.Repositories.Write'
