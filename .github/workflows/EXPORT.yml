@@ -43,11 +43,11 @@ jobs:
       actions: write
     steps:
       - name: Export
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/export@main
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/export@feat/powerbi-fabric-integration
         with:
           commit-message: ${{ inputs.commit-message }}
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}
-          shared-template-version: '8'
+          shared-template-version: '9'
           vars-json: ${{ toJSON(vars) }}
           # Add any custom secrets explicitly to this JSON object.
           secrets-json: >-

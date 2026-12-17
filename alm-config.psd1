@@ -412,5 +412,19 @@
         )
     }
 
+    # Temporary E2E Fabric workspace deployment validation.
+    fabric = @{
+        workspaces = @(
+            @{
+                name = 'e2e'
+                path = 'fabric/e2e'
+                workspaceIdEnvironmentVariable = 'FABRIC_WORKSPACE_E2E'
+                itemTypes = @('Notebook')
+                parameterFile = 'parameter.yml'
+                unpublish = $true
+            }
+        )
+    }
+
     runner = @{}
 }
