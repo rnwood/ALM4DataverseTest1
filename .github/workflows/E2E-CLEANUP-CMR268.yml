@@ -1,0 +1,53 @@
+name: E2E-CLEANUP-CMR268
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  dev:
+    runs-on: ubuntu-latest
+    environment: Dev-main
+    steps:
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Cleanup Dev CMR 268 apps
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $token = (az account get-access-token --resource https://api.powerplatform.com --query accessToken -o tsv).Trim()
+          $base = 'https://6ec1e8a02c7ae5a7bedf253cba4b56.a9.environment.api.powerplatform.com'
+          $headers = @{ Authorization = ('Bearer ' + $token) }
+          $page = Invoke-RestMethod -Uri "$base/appframework/apps?api-version=1&permission=Repositories.Repositories.Write" -Headers $headers
+          foreach ($app in @($page.value)) {
+            Write-Host "Found $($app.id) $($app.displayName)"
+            if ([string]$app.displayName -like 'ALM4D CMR 268*') {
+              try { $resp = Invoke-WebRequest -Uri "$base/appframework/apps/$($app.id)?api-version=1" -Method Delete -Headers $headers; Write-Host "Deleted $($app.id) status=$($resp.StatusCode)" } catch { Write-Host "Delete failed $($app.id): $($_.Exception.Message)" }
+            }
+          }
+  test:
+    runs-on: ubuntu-latest
+    environment: TEST
+    steps:
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Cleanup TEST CMR 268 apps
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $token = (az account get-access-token --resource https://api.powerplatform.com --query accessToken -o tsv).Trim()
+          $base = 'https://4e046fbef8e5e014acfb443629bb04.a9.environment.api.powerplatform.com'
+          $headers = @{ Authorization = ('Bearer ' + $token) }
+          $page = Invoke-RestMethod -Uri "$base/appframework/apps?api-version=1&permission=Repositories.Repositories.Write" -Headers $headers
+          foreach ($app in @($page.value)) {
+            Write-Host "Found $($app.id) $($app.displayName)"
+            if ([string]$app.displayName -like 'ALM4D CMR 268*') {
+              try { $resp = Invoke-WebRequest -Uri "$base/appframework/apps/$($app.id)?api-version=1" -Method Delete -Headers $headers; Write-Host "Deleted $($app.id) status=$($resp.StatusCode)" } catch { Write-Host "Delete failed $($app.id): $($_.Exception.Message)" }
+            }
+          }
