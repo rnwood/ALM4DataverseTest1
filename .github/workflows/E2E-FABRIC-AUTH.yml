@@ -31,7 +31,7 @@ jobs:
           python3 -m venv "$HOME/fabvenv"
           & "$HOME/fabvenv/bin/python" -m pip --isolated install --disable-pip-version-check --quiet ms-fabric-cli==1.9.0
           "$HOME/fabvenv/bin" | Out-File -FilePath $env:GITHUB_PATH -Append
-          "$HOME/fabvenv/bin/fab" --version
+          & "$HOME/fabvenv/bin/fab" --version
           . (Join-Path $env:GITHUB_WORKSPACE 'alm/pipelines/scripts/common.ps1')
           . (Join-Path $env:GITHUB_WORKSPACE 'alm/pipelines/scripts/fabric.ps1')
           $config = @{ fabric = @{ workspaces = @(@{ name = 'e2e'; path = 'fabric/e2e'; workspaceIdEnvironmentVariable = 'FABRIC_WORKSPACE_E2E'; itemTypes = @('Notebook'); parameterFile = 'parameter.yml'; unpublish = $true }) }; cloud = 'public' }
@@ -61,10 +61,11 @@ jobs:
           python3 -m venv "$HOME/fabvenv"
           & "$HOME/fabvenv/bin/python" -m pip --isolated install --disable-pip-version-check --quiet ms-fabric-cli==1.9.0
           "$HOME/fabvenv/bin" | Out-File -FilePath $env:GITHUB_PATH -Append
-          "$HOME/fabvenv/bin/fab" --version
+          & "$HOME/fabvenv/bin/fab" --version
           . (Join-Path $env:GITHUB_WORKSPACE 'alm/pipelines/scripts/common.ps1')
           . (Join-Path $env:GITHUB_WORKSPACE 'alm/pipelines/scripts/fabric.ps1')
           $config = @{ fabric = @{ workspaces = @(@{ name = 'e2e'; path = 'fabric/e2e'; workspaceIdEnvironmentVariable = 'FABRIC_WORKSPACE_E2E'; itemTypes = @('Notebook'); parameterFile = 'parameter.yml'; unpublish = $true }) }; cloud = 'public' }
           Invoke-AlmFabricDeploy -Config $config -BaseDirectory (Join-Path $env:GITHUB_WORKSPACE 'self')
+
 
 
