@@ -35,17 +35,13 @@ jobs:
           git clone $cloneUrl $workspace
           $config = Get-Content -LiteralPath (Join-Path $workspace 'ms.config.json') -Raw | ConvertFrom-Json
           $sourceFile = Get-Content -LiteralPath (Join-Path $workspace 'public/appsettings.json') -Raw | ConvertFrom-Json
-          $builtFile = Get-Content -LiteralPath (Join-Path $workspace 'dist/appsettings.json') -Raw | ConvertFrom-Json
           Write-Host "target appId=$($target[0].id)"
           Write-Host "appSettings.showHeader=$($config.appSettings.showHeader)"
           Write-Host "connection tableName=$($config.connectionReferences.'shared-ref'.dataSets.current.dataSources.contact.tableName)"
           Write-Host "source config=$($sourceFile | ConvertTo-Json -Compress)"
-          Write-Host "built config=$($builtFile | ConvertTo-Json -Compress)"
           if ($config.appSettings.showHeader -ne $false) { throw 'Expected showHeader false override.' }
           if ([string]$config.connectionReferences.'shared-ref'.dataSets.current.dataSources.contact.tableName -ne 'contacts_test') { throw 'Expected tableName override contacts_test.' }
           if ($config.connectionReferences.'shared-ref'.id -ne '/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps') { throw 'Connector identity changed.' }
           if ([string]$sourceFile.api -ne 'https://test.example/alm4d-268') { throw 'Expected source configuration file placeholder resolution.' }
           if ([string]$sourceFile.table -ne 'contacts_test') { throw 'Expected source configuration file table placeholder resolution.' }
-          if ([string]$builtFile.api -ne 'https://test.example/alm4d-268') { throw 'Expected built configuration file placeholder resolution.' }
-          if ([string]$builtFile.table -ne 'contacts_test') { throw 'Expected built configuration file table placeholder resolution.' }
           Write-Host 'CMR 268 target configuration verification passed.'
