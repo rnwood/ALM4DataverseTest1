@@ -1,0 +1,45 @@
+name: E2E-INIT-SOURCE-APP
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  init:
+    runs-on: ubuntu-latest
+    environment: Dev-main
+    steps:
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Inspect source app repository
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $token = (az account get-access-token --resource https://api.powerplatform.com --query accessToken -o tsv).Trim()
+          $id = '6ec1e8a0-2c7a-e5a7-bedf-253cba4b56a9'
+          $hex = $id -replace '-',''
+          $base = "https://$($hex.Substring(0,$hex.Length-2)).$($hex.Substring($hex.Length-2)).environment.api.powerplatform.com"
+          $appId = 'dbbed411-a392-4c5d-80a5-cd4ff71bda5f'
+          $app = Invoke-RestMethod -Uri "$base/appframework/apps/$appId?api-version=1" -Headers @{ Authorization = 'Bearer ' + $token }
+          Write-Host "app=$($app | ConvertTo-Json -Depth 10 -Compress)"
+          $cloneUrl = if ($app | Get-Member -Name cloneUrl) { [string]$app.cloneUrl } else { '' }
+          if (-not $cloneUrl -and ($app.PSObject.Properties.Name -contains 'properties')) { $cloneUrl = [string]$app.properties.cloneUrl }
+          Write-Host "cloneUrl length=$($cloneUrl.Length)"
+          if ($cloneUrl) {
+            $workspace = Join-Path $env:RUNNER_TEMP 'srcapp'
+            $env:GIT_CONFIG_COUNT = '1'
+            $env:GIT_CONFIG_KEY_0 = "http.$cloneUrl.extraheader"
+            $env:GIT_CONFIG_VALUE_0 = "AUTHORIZATION: bearer $token"
+            git clone $cloneUrl $workspace
+            Write-Host '--- files'
+            Get-ChildItem -LiteralPath $workspace -Recurse -Force | Where-Object { $_.FullName -notmatch '[\\/]\.git([\\/]|$)' } | ForEach-Object { $_.FullName.Substring($workspace.Length) }
+            Write-Host '--- branches'
+            git -C $workspace branch -a
+            Write-Host '--- log'
+            git -C $workspace log --oneline -5 2>&1
+            Write-Host '--- status'
+            git -C $workspace status --short
+          }
