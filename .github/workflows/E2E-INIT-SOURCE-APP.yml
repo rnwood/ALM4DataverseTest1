@@ -14,7 +14,7 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           allow-no-subscriptions: true
-      - name: Inspect source app repository
+      - name: Populate source app repository
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -24,23 +24,69 @@ jobs:
           $base = "https://$($hex.Substring(0,$hex.Length-2)).$($hex.Substring($hex.Length-2)).environment.api.powerplatform.com"
           $appId = 'dbbed411-a392-4c5d-80a5-cd4ff71bda5f'
           $app = Invoke-RestMethod -Uri "$base/appframework/apps/${appId}?api-version=1" -Headers @{ Authorization = 'Bearer ' + $token }
-          Write-Host "app=$($app | ConvertTo-Json -Depth 10 -Compress)"
-          $cloneUrl = if ($app | Get-Member -Name cloneUrl) { [string]$app.cloneUrl } else { '' }
-          if (-not $cloneUrl -and ($app.PSObject.Properties.Name -contains 'properties')) { $cloneUrl = [string]$app.properties.cloneUrl }
-          Write-Host "cloneUrl length=$($cloneUrl.Length)"
-          if ($cloneUrl) {
-            $workspace = Join-Path $env:RUNNER_TEMP 'srcapp'
-            $env:GIT_CONFIG_COUNT = '1'
-            $env:GIT_CONFIG_KEY_0 = "http.$cloneUrl.extraheader"
-            $env:GIT_CONFIG_VALUE_0 = "AUTHORIZATION: bearer $token"
-            git clone $cloneUrl $workspace
-            Write-Host '--- files'
-            Get-ChildItem -LiteralPath $workspace -Recurse -Force | Where-Object { $_.FullName -notmatch '[\\/]\.git([\\/]|$)' } | ForEach-Object { $_.FullName.Substring($workspace.Length) }
-            Write-Host '--- branches'
-            git -C $workspace branch -a
-            Write-Host '--- log'
-            git -C $workspace log --oneline -5 2>&1
-            Write-Host '--- status'
-            git -C $workspace status --short
+          $cloneUrl = [string]$app.cloneUrl
+          $workspace = Join-Path $env:RUNNER_TEMP 'srcapp'
+          $env:GIT_CONFIG_COUNT = '1'
+          $env:GIT_CONFIG_KEY_0 = "http.$cloneUrl.extraheader"
+          $env:GIT_CONFIG_VALUE_0 = "AUTHORIZATION: bearer $token"
+          git clone $cloneUrl $workspace
+          @'
+          const fs = require('fs');
+          fs.mkdirSync('dist', { recursive: true });
+          fs.writeFileSync('dist/index.html', '<!doctype html><html><body><h1>ALM4Dataverse CMR E2E</h1></body></html>');
+          '@ | Set-Content -LiteralPath (Join-Path $workspace 'build.js') -Encoding utf8
+          '<html>hello</html>' | Set-Content -LiteralPath (Join-Path $workspace 'index.html') -Encoding utf8
+          '{"name":"cmr-live-e2e","private":true,"version":"1.0.0","scripts":{"build":"node build.js"}}' | Set-Content -LiteralPath (Join-Path $workspace 'package.json') -Encoding utf8
+          @'
+          {
+            "name": "cmr-live-e2e",
+            "version": "1.0.0",
+            "lockfileVersion": 3,
+            "requires": true,
+            "packages": {
+              "": {
+                "name": "cmr-live-e2e",
+                "version": "1.0.0"
+              }
+            }
           }
-
+          '@ | Set-Content -LiteralPath (Join-Path $workspace 'package-lock.json') -Encoding utf8
+          @'
+          {
+            "appDisplayName": "ALM4D CMR Dev Source App",
+            "appId": "dbbed411-a392-4c5d-80a5-cd4ff71bda5f",
+            "environmentId": "6ec1e8a0-2c7a-e5a7-bedf-253cba4b56a9",
+            "repoType": "native",
+            "buildCommand": "npm run build",
+            "buildPath": "dist",
+            "buildEntryPoint": "index.html",
+            "cloud": "public",
+            "version": "0.0",
+            "connectionReferences": {
+              "11111111-2222-3333-4444-555555555555": {
+                "id": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                "displayName": "Microsoft Dataverse",
+                "dataSources": [
+                  "commondataserviceforapps",
+                  "contact"
+                ],
+                "authenticationType": "Oauth",
+                "dataSets": {
+                  "current": {
+                    "dataSources": {
+                      "contact": {
+                        "tableName": "contacts"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+          '@ | Set-Content -LiteralPath (Join-Path $workspace 'ms.config.json') -Encoding utf8
+          git -C $workspace config user.name 'ALM4Dataverse E2E'
+          git -C $workspace config user.email 'alm4d-e2e@example.invalid'
+          git -C $workspace add --all
+          git -C $workspace commit -m 'Initialize CMR E2E app source'
+          git -C $workspace push --set-upstream origin main
+          git -C $workspace log --oneline -3
