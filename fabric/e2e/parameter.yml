@@ -1,7 +1,0 @@
-find_replace:
-  - find_value: "ALM4D_ENV_MARKER"
-    replace_value:
-      TEST: "$ENV:FABRIC_E2E_MESSAGE"
-      Dev-main: "$ENV:FABRIC_E2E_MESSAGE"
-    item_type: Notebook
-    file_path: "**/notebook-content.py"

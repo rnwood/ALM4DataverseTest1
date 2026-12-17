@@ -32,9 +32,9 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: 'Compare main / TEST'
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/analyze-environment@feat/powerbi-fabric-integration
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/analyze-environment@main
         with:
-          shared-template-version: '9'
+          shared-template-version: '8'
           environment-name: 'TEST'
           branch-name: 'main'
           vars-json: ${{ toJSON(vars) }}
@@ -52,4 +52,3 @@ jobs:
           path: environment-analysis-report.json
           retention-days: 90
           if-no-files-found: error
-
