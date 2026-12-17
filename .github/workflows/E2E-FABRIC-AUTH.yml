@@ -1,0 +1,66 @@
+name: E2E-FABRIC-AUTH
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  test-secret:
+    runs-on: ubuntu-latest
+    environment: TEST
+    env:
+      ALM_ENVIRONMENT_NAME: TEST
+      FABRIC_WORKSPACE_E2E: ${{ vars.FABRIC_WORKSPACE_E2E }}
+      FABRIC_E2E_MESSAGE: ${{ vars.FABRIC_E2E_MESSAGE }}
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: self
+      - uses: actions/checkout@v4
+        with:
+          repository: ALM4Dataverse/ALM4Dataverse
+          ref: feat/powerbi-fabric-integration
+          path: alm
+      - name: Fabric deploy with client secret
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python3 -m venv "$HOME/fabvenv"
+          "$HOME/fabvenv/bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+          "$HOME/fabvenv/bin/fab" --version
+          . (Join-Path $env:GITHUB_WORKSPACE 'alm/pipelines/scripts/common.ps1')
+          . (Join-Path $env:GITHUB_WORKSPACE 'alm/pipelines/scripts/fabric.ps1')
+          $config = @{ fabric = @{ workspaces = @(@{ name = 'e2e'; path = 'fabric/e2e'; workspaceIdEnvironmentVariable = 'FABRIC_WORKSPACE_E2E'; itemTypes = @('Notebook'); parameterFile = 'parameter.yml'; unpublish = $true }) }; cloud = 'public' }
+          Invoke-AlmFabricDeploy -Config $config -BaseDirectory (Join-Path $env:GITHUB_WORKSPACE 'self')
+  test-oidc:
+    runs-on: ubuntu-latest
+    environment: Dev-main
+    env:
+      ALM_ENVIRONMENT_NAME: Dev-main
+      FABRIC_WORKSPACE_E2E: ${{ vars.FABRIC_WORKSPACE_E2E }}
+      FABRIC_E2E_MESSAGE: ${{ vars.FABRIC_E2E_MESSAGE }}
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: self
+      - uses: actions/checkout@v4
+        with:
+          repository: ALM4Dataverse/ALM4Dataverse
+          ref: feat/powerbi-fabric-integration
+          path: alm
+      - name: Fabric deploy with GitHub OIDC
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python3 -m venv "$HOME/fabvenv"
+          "$HOME/fabvenv/bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+          "$HOME/fabvenv/bin/fab" --version
+          . (Join-Path $env:GITHUB_WORKSPACE 'alm/pipelines/scripts/common.ps1')
+          . (Join-Path $env:GITHUB_WORKSPACE 'alm/pipelines/scripts/fabric.ps1')
+          $config = @{ fabric = @{ workspaces = @(@{ name = 'e2e'; path = 'fabric/e2e'; workspaceIdEnvironmentVariable = 'FABRIC_WORKSPACE_E2E'; itemTypes = @('Notebook'); parameterFile = 'parameter.yml'; unpublish = $true }) }; cloud = 'public' }
+          Invoke-AlmFabricDeploy -Config $config -BaseDirectory (Join-Path $env:GITHUB_WORKSPACE 'self')
