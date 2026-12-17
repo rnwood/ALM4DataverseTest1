@@ -49,10 +49,10 @@ jobs:
       id-token: write
     steps:
       - name: Deploy to TEST
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/deploy@feat/env-vars-file-key-vault
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/deploy@main
         with:
           environment-name: 'TEST'
-          shared-template-version: '9'
+          shared-template-version: '8'
           previous-environment-name: ''
           promotion-mode: manual-gate-tag
           trigger-branch: 'main'

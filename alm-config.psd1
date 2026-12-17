@@ -21,7 +21,7 @@
     # repository uses the selected provider's format and ref identifies the shared source ref.
     provider = 'GitHub'
     repository = 'ALM4Dataverse/ALM4Dataverse'
-    ref = 'feat/env-vars-file-key-vault'
+    ref = 'main'
 
     # GitHub setup options; ignored by Azure DevOps setup.
     GitHubUseEnvironments = $true
@@ -31,48 +31,6 @@
 
     # Azure DevOps setup options; ignored by GitHub setup.
     azDOUseAlm4DataverseExtension = $true
-
-    # E2E test: repository variables file on a separate branch plus Key Vault secrets.
-    environmentValueSources = @{
-        variables = @{
-            mode = 'repository'
-            file = @{
-                path = 'environments/{environment}.values.json'
-                branch = 'env-config'
-            }
-        }
-        secrets = @{
-            mode = 'keyVault'
-            keyVault = @{
-                name = 'alm4dtest1e2e'
-                convention = @{
-                    enabled = $true
-                    template = '{environmentPrefix}-{name}'
-                    unprefixedFallback = $true
-                }
-                secrets = @{
-                    'E2E_MAPPED_SECRET' = 'mapped-{environmentPrefix}-{name}'
-                    'E2E_DISABLED_SECRET' = $false
-                }
-            }
-        }
-        environments = @{
-            TEST = @{
-                variables = @{
-                    file = @{
-                        path = 'environments/{environment}.override.values.json'
-                    }
-                }
-                secrets = @{
-                    keyVault = @{
-                        secrets = @{
-                            'E2E_OVERRIDE_SECRET' = 'override-{environmentPrefix}-{name}'
-                        }
-                    }
-                }
-            }
-        }
-    }
 
     # Browser UI tests for the deployed application. This E2E repository uses one
     # account slot with deliberately non-existent values to exercise warning and
