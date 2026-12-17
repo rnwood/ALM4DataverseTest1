@@ -23,14 +23,22 @@ jobs:
             $id = $envs[$name]
             $hex = $id -replace '-',''
             $base = "https://$($hex.Substring(0,$hex.Length-2)).$($hex.Substring($hex.Length-2)).environment.api.powerplatform.com"
-            Write-Host "--- $name apps"
-            try {
-              $r = Invoke-RestMethod -Uri "$base/appframework/apps?api-version=1&permission=Repositories.Repositories.Write" -Headers @{ Authorization = "Bearer $token" }
-              foreach ($a in @($r.value)) {
-                [pscustomobject]@{ env = $name; id = $a.id; displayName = $a.displayName; repoType = $a.repoType; origin = $a.origin } | Format-List | Out-String | Write-Host
+            foreach ($suffix in @('/appframework/apps?api-version=1&permission=Repositories.Repositories.Write','/appframework/apps?api-version=1','/managedprojects/projects?api-version=1')) {
+              Write-Host "--- $name $suffix"
+              try {
+                $resp = Invoke-WebRequest -Uri "$base$suffix" -Headers @{ Authorization = "Bearer $token" } -ErrorAction Stop
+                Write-Host "status=$($resp.StatusCode) body=$($resp.Content)"
+              } catch {
+                Write-Host "ERROR $($_.Exception.Message)"
+                if ($_.ErrorDetails.Message) { Write-Host $_.ErrorDetails.Message }
               }
-            } catch {
-              Write-Host "ERROR $($_.Exception.Message)"
-              if ($_.ErrorDetails.Message) { Write-Host $_.ErrorDetails.Message }
             }
+          }
+          Write-Host '--- known dev app info'
+          try {
+            $resp = Invoke-WebRequest -Uri 'https://6ec1e8a02c7ae5a7bedf253cba4b56.a9.environment.api.powerplatform.com/appframework/apps/60de2958-6719-4e4b-beb0-7605ee929c28?api-version=1' -Headers @{ Authorization = "Bearer $token" } -ErrorAction Stop
+            Write-Host "status=$($resp.StatusCode) body=$($resp.Content)"
+          } catch {
+            Write-Host "ERROR $($_.Exception.Message)"
+            if ($_.ErrorDetails.Message) { Write-Host $_.ErrorDetails.Message }
           }
