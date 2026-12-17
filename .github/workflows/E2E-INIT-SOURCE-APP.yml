@@ -23,7 +23,7 @@ jobs:
           $hex = $id -replace '-',''
           $base = "https://$($hex.Substring(0,$hex.Length-2)).$($hex.Substring($hex.Length-2)).environment.api.powerplatform.com"
           $appId = 'dbbed411-a392-4c5d-80a5-cd4ff71bda5f'
-          $app = Invoke-RestMethod -Uri "$base/appframework/apps/$appId?api-version=1" -Headers @{ Authorization = 'Bearer ' + $token }
+          $app = Invoke-RestMethod -Uri "$base/appframework/apps/${appId}?api-version=1" -Headers @{ Authorization = 'Bearer ' + $token }
           Write-Host "app=$($app | ConvertTo-Json -Depth 10 -Compress)"
           $cloneUrl = if ($app | Get-Member -Name cloneUrl) { [string]$app.cloneUrl } else { '' }
           if (-not $cloneUrl -and ($app.PSObject.Properties.Name -contains 'properties')) { $cloneUrl = [string]$app.properties.cloneUrl }
@@ -43,3 +43,4 @@ jobs:
             Write-Host '--- status'
             git -C $workspace status --short
           }
+
