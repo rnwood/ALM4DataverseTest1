@@ -49,7 +49,7 @@ jobs:
       id-token: write
     steps:
       - name: Deploy to TEST
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/deploy@main
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/deploy@feat/cmr-public-api
         with:
           environment-name: 'TEST'
           shared-template-version: '8'
