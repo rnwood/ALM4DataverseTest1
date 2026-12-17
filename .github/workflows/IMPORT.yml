@@ -37,11 +37,11 @@ jobs:
       contents: read
     steps:
       - name: Import
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/import@feat/268-cmr-per-env-config
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/import@main
         with:
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}
           source-commit: ${{ inputs['source-commit'] }}
-          shared-template-version: '9'
+          shared-template-version: '8'
           vars-json: ${{ toJSON(vars) }}
           # Add any custom secrets explicitly to this JSON object.
           secrets-json: >-
