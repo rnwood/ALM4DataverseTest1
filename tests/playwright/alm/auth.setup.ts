@@ -105,6 +105,34 @@ async function waitForVisible(page: Page, selectors: string[], timeout = 30000, 
   throw new Error(`None of the expected Entra ID fields appeared: ${selectors.join(', ')}`);
 }
 
+async function waitForOtpOrCompletion(page: Page, timeout = 30000, account?: Account): Promise<{ locator: ReturnType<Page['locator']>; selector: string } | null> {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    if (!isLoginPage(page)) {
+      return null;
+    }
+    const error = await readSignInError(page);
+    if (error) {
+      const slot = account ? ` for account slot '${account.Id}'` : '';
+      throw new Error(`Entra ID rejected the sign-in${slot}: ${error}`);
+    }
+    for (const selector of otpSelectors) {
+      const locator = page.locator(selector).first();
+      if (await locator.isVisible().catch(() => false)) {
+        return { locator, selector };
+      }
+    }
+    // A configured TOTP seed can be unused when a tenant does not require MFA.
+    // Stop waiting for an OTP field once the authenticated KMSI prompt appears.
+    const staySignedIn = page.locator('#kmsiTitle:visible, div:has-text("Stay signed in?"):visible').first();
+    if (await staySignedIn.isVisible().catch(() => false)) {
+      return null;
+    }
+    await page.waitForTimeout(250);
+  }
+  throw new Error(`None of the expected Entra ID fields appeared: ${otpSelectors.join(', ')}`);
+}
+
 async function submitVisible(page: Page): Promise<void> {
   await page.locator('input[type=submit]:visible, button[type=submit]:visible').first().click();
 }
@@ -166,7 +194,7 @@ async function signInWithPassword(page: Page, account: Account): Promise<void> {
     }
   }
 
-  const otpStep = await waitForVisible(page, otpSelectors, 30000, account);
+  const otpStep = await waitForOtpOrCompletion(page, 30000, account);
   if (!otpStep) {
     return;
   }
