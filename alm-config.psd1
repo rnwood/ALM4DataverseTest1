@@ -21,7 +21,7 @@
     # repository uses the selected provider's format and ref identifies the shared source ref.
     provider = 'GitHub'
     repository = 'ALM4Dataverse/ALM4Dataverse'
-    ref = 'feature/playwright-ui-tests'
+    ref = 'feat/deployment-assurance-cmr-preflight'
 
     # GitHub setup options; ignored by Azure DevOps setup.
     GitHubUseEnvironments = $true
