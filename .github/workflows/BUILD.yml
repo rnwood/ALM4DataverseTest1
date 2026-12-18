@@ -49,6 +49,8 @@ jobs:
                 secrets-json: >-
                     {
                       "AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }},
+                      "ALM_TEST_E2E_CERTIFICATE": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE']) }},
+                      "ALM_TEST_E2E_CERTIFICATE_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE_PASSWORD']) }},
                       "ALM_TEST_E2E_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_PASSWORD']) }},
                       "ALM_TEST_E2E_TOTP_SECRET": ${{ toJSON(secrets['ALM_TEST_E2E_TOTP_SECRET']) }}
                     }
