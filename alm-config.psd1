@@ -313,6 +313,9 @@
     'postDeploy' = @(
         'scripts/e2e-post-deploy.ps1'
     )
+    'postDeployVerification' = @(
+        'scripts/e2e-verify.ps1'
+    )
     'parallelExportSolution' = @()
     'preDeploy' = @()
     'postExportSolution' = @()
@@ -322,6 +325,14 @@
     'preBuild' = @()
     'postExport' = @()
 }
+    # Opt-in preview deployment assurance for E2E validation.
+    deploymentAssurance = @{
+        preflight    = $true
+        verification = $true
+        backup       = @{
+            environments = @('TEST')
+        }
+    }
 
     # PowerShell modules required by the scripts in addition to the default modules.
     # or to override with specific versions.
