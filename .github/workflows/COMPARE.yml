@@ -34,7 +34,7 @@ jobs:
       - name: 'Compare main / TEST'
         uses: ALM4Dataverse/ALM4Dataverse/.github/actions/analyze-environment@feat/deployment-assurance-cmr-preflight
         with:
-          shared-template-version: '11'
+          shared-template-version: '12'
           environment-name: 'TEST'
           branch-name: 'main'
           vars-json: ${{ toJSON(vars) }}

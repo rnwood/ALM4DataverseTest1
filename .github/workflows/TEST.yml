@@ -51,7 +51,7 @@ jobs:
         uses: ALM4Dataverse/ALM4Dataverse/.github/actions/run-tests@feat/deployment-assurance-cmr-preflight
         with:
           environment-name: ${{ format('Dev-{0}', inputs.branch) }}
-          shared-template-version: '11'
+          shared-template-version: '12'
           test-filter: ${{ inputs.test-filter }}
           vars-json: ${{ toJSON(vars) }}
           # Add any custom secrets explicitly to this JSON object.
