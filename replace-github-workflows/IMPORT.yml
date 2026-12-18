@@ -1,0 +1,54 @@
+# Setup generates this file from alm-config.psd1: direct edits are not supported.
+# Change alm-config.psd1, commit it, and apply it again (the APPLY-CONFIG workflow
+# or setup-github.ps1 -ApplyConfig) to regenerate this workflow.
+
+name: IMPORT
+
+# Manually triggered: builds the current source and deploys it as unmanaged
+# solutions into your development Dataverse environment.
+#
+# See docs/usage/importing-changes.md and docs/setup/automated-setup.md
+
+run-name: Import ${{ github.ref_name }} by @${{ github.actor }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      source-commit:
+        description: Full commit SHA to import; empty uses the selected branch head.
+        required: false
+        type: string
+
+jobs:
+  import:
+    runs-on: 'ubuntu-latest'
+    
+    timeout-minutes: 360
+    environment:
+      # Read environment-scoped credentials without recording a release deployment.
+      name: ${{ format('Dev-{0}', github.ref_name) }}
+      deployment: false
+    concurrency:
+      # Share EXPORT's destination lock; do not cancel a development data operation.
+      group: ${{ format('alm4dataverse-environment-{0}', format('Dev-{0}', github.ref_name)) }}
+      cancel-in-progress: false
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Import
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/import@feat/deployment-assurance-cmr-preflight
+        with:
+          environment-name: ${{ format('Dev-{0}', github.ref_name) }}
+          source-commit: ${{ inputs['source-commit'] }}
+          shared-template-version: '11'
+          vars-json: ${{ toJSON(vars) }}
+          # Add any custom secrets explicitly to this JSON object.
+          secrets-json: >-
+            {
+              "AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }},
+              "ALM_TEST_E2E_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_PASSWORD']) }},
+              "ALM_TEST_E2E_TOTP_SECRET": ${{ toJSON(secrets['ALM_TEST_E2E_TOTP_SECRET']) }},
+              "ALM_TEST_E2E_CERTIFICATE": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE']) }},
+              "ALM_TEST_E2E_CERTIFICATE_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE_PASSWORD']) }}
+            }
