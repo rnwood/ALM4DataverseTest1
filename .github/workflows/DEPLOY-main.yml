@@ -49,7 +49,7 @@ jobs:
       id-token: write
     steps:
       - name: Deploy to TEST
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/deploy@feature/playwright-ui-tests
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/deploy@feat/deployment-assurance-cmr-preflight
         with:
           environment-name: 'TEST'
           shared-template-version: '11'
@@ -63,8 +63,8 @@ jobs:
           secrets-json: >-
             {
               "AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }},
-              "ALM_TEST_E2E_CERTIFICATE": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE']) }},
-              "ALM_TEST_E2E_CERTIFICATE_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE_PASSWORD']) }},
               "ALM_TEST_E2E_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_PASSWORD']) }},
-              "ALM_TEST_E2E_TOTP_SECRET": ${{ toJSON(secrets['ALM_TEST_E2E_TOTP_SECRET']) }}
+              "ALM_TEST_E2E_TOTP_SECRET": ${{ toJSON(secrets['ALM_TEST_E2E_TOTP_SECRET']) }},
+              "ALM_TEST_E2E_CERTIFICATE": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE']) }},
+              "ALM_TEST_E2E_CERTIFICATE_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE_PASSWORD']) }}
             }

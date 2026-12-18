@@ -37,7 +37,7 @@ jobs:
             id-token: write
         steps:
             - name: Build Dataverse solutions
-              uses: ALM4Dataverse/ALM4Dataverse/.github/actions/build@feature/playwright-ui-tests
+              uses: ALM4Dataverse/ALM4Dataverse/.github/actions/build@feat/deployment-assurance-cmr-preflight
               with:
                 build-name: ${{ format('{0}-{1}-{2}-{3}', github.event.repository.name, (github.event_name == 'repository_dispatch' && github.event.client_payload.branch) || github.ref_name, (github.event_name == 'repository_dispatch' && github.event.client_payload.exported_at) || github.event.head_commit.timestamp || github.event.repository.updated_at || github.run_id, github.run_number) }}
                 source-branch: ${{ (github.event_name == 'repository_dispatch' && github.event.client_payload.branch) || github.ref_name }}
@@ -49,8 +49,8 @@ jobs:
                 secrets-json: >-
                     {
                       "AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }},
-                      "ALM_TEST_E2E_CERTIFICATE": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE']) }},
-                      "ALM_TEST_E2E_CERTIFICATE_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE_PASSWORD']) }},
                       "ALM_TEST_E2E_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_PASSWORD']) }},
-                      "ALM_TEST_E2E_TOTP_SECRET": ${{ toJSON(secrets['ALM_TEST_E2E_TOTP_SECRET']) }}
+                      "ALM_TEST_E2E_TOTP_SECRET": ${{ toJSON(secrets['ALM_TEST_E2E_TOTP_SECRET']) }},
+                      "ALM_TEST_E2E_CERTIFICATE": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE']) }},
+                      "ALM_TEST_E2E_CERTIFICATE_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE_PASSWORD']) }}
                     }
