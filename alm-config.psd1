@@ -42,7 +42,7 @@
         failOperation        = $true
         timeoutMinutes       = 30
         accounts             = @('e2e')
-        accountAuthentication = 'Certificate'
+        accountAuthentication = 'Password'
         environmentMode      = 'OptIn'
         environments         = @('Dev-main', 'TEST')
         excludedEnvironments = @()

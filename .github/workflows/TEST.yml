@@ -57,10 +57,10 @@ jobs:
           # Add any custom secrets explicitly to this JSON object.
           secrets-json: >-
             {
-              "ALM_TEST_E2E_CERTIFICATE": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE']) }},
-              "ALM_TEST_E2E_CERTIFICATE_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE_PASSWORD']) }},
               "ALM_TEST_E2E_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_PASSWORD']) }},
-              "ALM_TEST_E2E_TOTP_SECRET": ${{ toJSON(secrets['ALM_TEST_E2E_TOTP_SECRET']) }}
+              "ALM_TEST_E2E_TOTP_SECRET": ${{ toJSON(secrets['ALM_TEST_E2E_TOTP_SECRET']) }},
+              "ALM_TEST_E2E_CERTIFICATE": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE']) }},
+              "ALM_TEST_E2E_CERTIFICATE_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_CERTIFICATE_PASSWORD']) }}
             }
       - name: Summarize Playwright report
         if: always()
