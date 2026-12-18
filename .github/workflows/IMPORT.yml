@@ -37,14 +37,16 @@ jobs:
       contents: read
     steps:
       - name: Import
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/import@main
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/import@feature/playwright-ui-tests
         with:
           environment-name: ${{ format('Dev-{0}', github.ref_name) }}
           source-commit: ${{ inputs['source-commit'] }}
-          shared-template-version: '8'
+          shared-template-version: '11'
           vars-json: ${{ toJSON(vars) }}
           # Add any custom secrets explicitly to this JSON object.
           secrets-json: >-
             {
-              "AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }}
+              "AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }},
+              "ALM_TEST_E2E_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_PASSWORD']) }},
+              "ALM_TEST_E2E_TOTP_SECRET": ${{ toJSON(secrets['ALM_TEST_E2E_TOTP_SECRET']) }}
             }

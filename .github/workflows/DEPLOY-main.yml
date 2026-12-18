@@ -49,10 +49,10 @@ jobs:
       id-token: write
     steps:
       - name: Deploy to TEST
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/deploy@main
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/deploy@feature/playwright-ui-tests
         with:
           environment-name: 'TEST'
-          shared-template-version: '8'
+          shared-template-version: '11'
           previous-environment-name: ''
           promotion-mode: manual-gate-tag
           trigger-branch: 'main'
@@ -62,5 +62,7 @@ jobs:
           # Add any custom secrets explicitly to this JSON object.
           secrets-json: >-
             {
-              "AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }}
+              "AZURE_CLIENT_SECRET": ${{ toJSON(secrets.AZURE_CLIENT_SECRET) }},
+              "ALM_TEST_E2E_PASSWORD": ${{ toJSON(secrets['ALM_TEST_E2E_PASSWORD']) }},
+              "ALM_TEST_E2E_TOTP_SECRET": ${{ toJSON(secrets['ALM_TEST_E2E_TOTP_SECRET']) }}
             }
