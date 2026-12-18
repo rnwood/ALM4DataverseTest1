@@ -44,11 +44,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ALM4Dataverse/ALM4Dataverse
-          ref: feature/playwright-ui-tests
+          ref: feat/deployment-assurance-cmr-preflight
           path: alm
 
       - name: Run Playwright UI tests
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/run-tests@feature/playwright-ui-tests
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/run-tests@feat/deployment-assurance-cmr-preflight
         with:
           environment-name: ${{ format('Dev-{0}', inputs.branch) }}
           shared-template-version: '11'
