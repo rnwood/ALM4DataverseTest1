@@ -37,4 +37,10 @@
     postDeployOrganizationSettings = @{}
     postDeployOrgDbOrgSettings = @{}
     postDeployPowerPlatformSettings = @{}
-}
+    warningSuppressions = @(
+        @{
+            id = 'ALM-WARN-001'
+            scope = 'solutions/Solution1'
+            reason = 'Live validation of suppression output.'
+        }
+    )}
