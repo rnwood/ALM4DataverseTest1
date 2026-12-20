@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Apply configuration and commit changes
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/apply-config@8c6c13773a9d1ed3425cbd532bb329d0e7e9f0a4
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/apply-config@a70f39bc252b4f47d98b8e7e6f65b15e725ff3c3
         with:
           # Optional. The built-in token opens a pull request with the regenerated
           # callers. GitHub blocks that token from changing .github/workflows, so those
@@ -35,4 +35,4 @@ jobs:
           github-token: ${{ github.token }}
           preview: ${{ inputs.preview }}
           shared-repository: ALM4Dataverse/ALM4Dataverse
-          shared-ref: 8c6c13773a9d1ed3425cbd532bb329d0e7e9f0a4
+          shared-ref: a70f39bc252b4f47d98b8e7e6f65b15e725ff3c3

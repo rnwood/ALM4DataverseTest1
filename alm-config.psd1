@@ -1,7 +1,7 @@
 @{
     provider = 'GitHub'
     repository = 'ALM4Dataverse/ALM4Dataverse'
-    ref = '8c6c13773a9d1ed3425cbd532bb329d0e7e9f0a4'
+    ref = 'a70f39bc252b4f47d98b8e7e6f65b15e725ff3c3'
     GitHubUseEnvironments = $true
     GitHubDeploymentPromotionMode = 'manual-gate-tag'
     GitHubUseRepositoryVariablePrefix = $true
