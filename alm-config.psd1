@@ -1,7 +1,7 @@
 @{
     provider = 'GitHub'
     repository = 'ALM4Dataverse/ALM4Dataverse'
-    ref = 'a70f39bc252b4f47d98b8e7e6f65b15e725ff3c3'
+    ref = 'main'
     GitHubUseEnvironments = $true
     GitHubDeploymentPromotionMode = 'manual-gate-tag'
     GitHubUseRepositoryVariablePrefix = $true
@@ -36,4 +36,13 @@
     powerPlatformSettings = @{}
     postDeployOrganizationSettings = @{}
     postDeployOrgDbOrgSettings = @{}
-    postDeployPowerPlatformSettings = @{}}
+    postDeployPowerPlatformSettings = @{}
+    warningSuppressions = @(
+        @{
+            'id' = 'ALM-040'
+            'scope' = 'solutions/Solution1'
+            'reason' = 'Live validation of rich setup warning suppression.'
+        }
+    )
+    warningErrors = @()
+}
