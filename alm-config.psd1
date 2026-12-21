@@ -1,6 +1,6 @@
 @{
     provider = 'GitHub'
-    repository = 'ALM4Dataverse/ALM4Dataverse'
+    repository = 'rnwood/ALM4DataverseTest1Shared'
     ref = 'main'
     GitHubUseEnvironments = $true
     GitHubDeploymentPromotionMode = 'manual-gate-tag'
