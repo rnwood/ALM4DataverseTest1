@@ -26,8 +26,16 @@
             name = 'Solution1'
         }
     )
-    data = @()
-    assets = @()
+    data = @(
+        @{
+            name      = 'contoso_setting'
+            tableName = 'contoso_setting'
+            path      = 'data/setting'
+        }
+    )
+    assets = @(
+        'scripts'
+    )
     hooks = @{}
     solutionCheck = @{ enabled = $false }
     runner = @{}
