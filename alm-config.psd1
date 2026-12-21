@@ -26,30 +26,9 @@
             name = 'Solution1'
         }
     )
-    data = @(
-        @{
-            'name' = 'contoso_setting'
-            'tableName' = 'contoso_setting'
-            'path' = 'data/setting'
-            'dependsOn' = @(
-                'phase:postImport'
-            )
-        }
-    )
-    assets = @(
-        'scripts'
-    )
-    hooks = @{
-        'postDeploy' = @(
-            @{
-                'name' = 'e2e-step'
-                'script' = 'scripts/e2e-post-deploy.ps1'
-                'dependsOn' = @(
-                    'phase:preDeploy'
-                )
-            }
-        )
-    }
+    data = @()
+    assets = @()
+    hooks = @{}
     solutionCheck = @{ enabled = $false }
     runner = @{}
     organizationSettings = @{}
