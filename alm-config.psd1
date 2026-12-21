@@ -1,7 +1,7 @@
 @{
     provider = 'GitHub'
     repository = 'ALM4Dataverse/ALM4Dataverse'
-    ref = 'a70f39bc252b4f47d98b8e7e6f65b15e725ff3c3'
+    ref = 'current'
     GitHubUseEnvironments = $true
     GitHubDeploymentPromotionMode = 'manual-gate-tag'
     GitHubUseRepositoryVariablePrefix = $true
@@ -28,15 +28,28 @@
     )
     data = @(
         @{
-            name      = 'contoso_setting'
-            tableName = 'contoso_setting'
-            path      = 'data/setting'
+            'name' = 'contoso_setting'
+            'tableName' = 'contoso_setting'
+            'path' = 'data/setting'
+            'dependsOn' = @(
+                'phase:postImport'
+            )
         }
     )
     assets = @(
         'scripts'
     )
-    hooks = @{}
+    hooks = @{
+        'postDeploy' = @(
+            @{
+                'name' = 'e2e-step'
+                'script' = 'scripts/e2e-post-deploy.ps1'
+                'dependsOn' = @(
+                    'phase:preDeploy'
+                )
+            }
+        )
+    }
     solutionCheck = @{ enabled = $false }
     runner = @{}
     organizationSettings = @{}
