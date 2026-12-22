@@ -32,9 +32,9 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: 'Compare main / TEST'
-        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/analyze-environment@a70f39bc252b4f47d98b8e7e6f65b15e725ff3c3
+        uses: ALM4Dataverse/ALM4Dataverse/.github/actions/analyze-environment@main
         with:
-          shared-template-version: '8'
+          shared-template-version: '13'
           environment-name: 'TEST'
           branch-name: 'main'
           vars-json: ${{ toJSON(vars) }}
@@ -46,9 +46,9 @@ jobs:
 
       - name: 'Upload environment analysis report'
         if: always() && hashFiles('environment-analysis-report.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: 'environment-analysis-1'
+          name: 'environment-analysis-main-TEST'
           path: environment-analysis-report.json
           retention-days: 90
           if-no-files-found: error
