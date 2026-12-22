@@ -29,7 +29,14 @@
     data = @()
     assets = @()
     hooks = @{}
-    solutionCheck = @{ enabled = $false }
+    solutionCheck = @{ enabled = $false 
+        geo = 'Europe'
+        failThreshold = 'Critical'
+        ruleSet = 'Solution Checker'
+        excludedFiles = @()
+        ruleLevelOverride = @()
+        maxParallel = 4
+    }
     runner = @{}
     organizationSettings = @{}
     orgDbOrgSettings = @{}
@@ -37,12 +44,8 @@
     postDeployOrganizationSettings = @{}
     postDeployOrgDbOrgSettings = @{}
     postDeployPowerPlatformSettings = @{}
-    nodeVersion = '26'
-    pacCliVersion = '2.17.1'
-    nugetDependencies = @{
-        'DotLiquid' = '2.3.260'
-    }
-    scriptDependencies = @{
-        'Az.Accounts' = '5.5.5'
+    sharepointpnp = @{
+        'siteUrlEnvironmentVariable' = 'SHAREPOINT_SITE_URL'
+        'sets' = @()
     }
 }
