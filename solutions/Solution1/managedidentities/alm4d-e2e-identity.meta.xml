@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<managedidentity managedidentityid="a4dda7bd-0af7-f111-a2d0-6045bd0cf456" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <applicationid>{6793a992-1b88-437a-90cd-d0a970d70a25}</applicationid>
+  <credentialsource>2</credentialsource>
+  <identitytype>0</identitytype>
+  <iscustomizable>1</iscustomizable>
+  <name>alm4d-e2e-identity</name>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <subjectscope>1</subjectscope>
+  <tenantid>{bd6c851f-e0dc-4d6d-ab4c-99452fe28387}</tenantid>
+  <version>2</version>
+</managedidentity>
