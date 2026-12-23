@@ -1,0 +1,49 @@
+# Setup generates this file from alm-config.psd1: direct edits are not supported.
+# Change alm-config.psd1, commit it, and apply it again (the APPLY-CONFIG workflow
+# or setup-github.ps1 -ApplyConfig) to regenerate this workflow.
+
+name: BUILD
+
+# Triggers on every push to any branch.
+# Also supports manual runs and repository_dispatch from EXPORT.
+# Packs Dataverse solutions into deployable artifacts and tags the source commit.
+#
+# See docs/usage/building-releases.md and docs/setup/automated-setup.md
+
+# Actions reports repository_dispatch runs against the default ref; retain the
+# payload's source branch and SHA so the dashboard can map them correctly.
+run-name: ${{ github.event_name == 'repository_dispatch' && format('ALM4Dataverse BUILD branch={0} sha={1}', github.event.client_payload.branch, github.event.client_payload.sha) || format('{0}-{1}-{2}-{3}', github.event.repository.name, github.ref_name, github.event.head_commit.timestamp || github.event.repository.updated_at || github.run_id, github.run_number) }}
+
+on:
+    push:
+        branches:
+            - '**'
+    workflow_dispatch:
+    repository_dispatch:
+        types:
+            - alm4dataverse-export-build
+
+jobs:
+    build:
+        name: Build
+        runs-on: 'ubuntu-latest'
+        
+        timeout-minutes: 360
+        permissions:
+            contents: write
+            actions: read
+            id-token: write
+        steps:
+            - name: Build Dataverse solutions
+              uses: rnwood/ALM4DataverseTest1Shared/.github/actions/build@main
+              with:
+                build-name: ${{ format('{0}-{1}-{2}-{3}', github.event.repository.name, (github.event_name == 'repository_dispatch' && github.event.client_payload.branch) || github.ref_name, (github.event_name == 'repository_dispatch' && github.event.client_payload.exported_at) || github.event.head_commit.timestamp || github.event.repository.updated_at || github.run_id, github.run_number) }}
+                source-branch: ${{ (github.event_name == 'repository_dispatch' && github.event.client_payload.branch) || github.ref_name }}
+                source-ref: ${{ (github.event_name == 'repository_dispatch' && github.event.client_payload.sha) || github.sha }}
+                environment-name: ''
+                shared-template-version: '15'
+                vars-json: ${{ toJSON(vars) }}
+                # Add any custom secrets explicitly to this JSON object.
+                secrets-json: >-
+                    {
+                    }
