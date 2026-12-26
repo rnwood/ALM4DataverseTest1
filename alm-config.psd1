@@ -8,4 +8,5 @@
     solutions = @(
         @{ name = 'Solution1' }
     )
+    importTimeoutSeconds = 7200
 }
