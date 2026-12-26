@@ -1,7 +1,7 @@
 @{
     provider = 'GitHub'
     repository = 'ALM4Dataverse/ALM4Dataverse'
-    ref = 'v1.57.1'
+    ref = 'v1.58.0'
     branches = @{
         'main' = @{
             developmentEnvironment = 'Dev-main'
