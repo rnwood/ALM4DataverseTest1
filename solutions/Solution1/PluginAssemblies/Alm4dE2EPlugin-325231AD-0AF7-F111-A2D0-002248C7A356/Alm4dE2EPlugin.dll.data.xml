@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<PluginAssembly FullName="Alm4dE2EPlugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=02d9284c3521f8a0" PluginAssemblyId="325231ad-0af7-f111-a2d0-002248c7a356" CustomizationLevel="1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsolationMode>2</IsolationMode>
+  <SourceType>0</SourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <ManagedIdentityId>a4dda7bd-0af7-f111-a2d0-6045bd0cf456</ManagedIdentityId>
+  <FileName>/PluginAssemblies/Alm4dE2EPlugin-325231AD-0AF7-F111-A2D0-002248C7A356/Alm4dE2EPlugin.dll</FileName>
+  <PluginTypes />
+</PluginAssembly>
